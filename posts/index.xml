@@ -6,8 +6,29 @@
     <description>Recent content in Posts on What I Understood</description>
     <generator>Hugo</generator>
     <language>en-US</language>
-    <lastBuildDate>Tue, 05 Nov 2024 12:02:28 +0100</lastBuildDate>
+    <lastBuildDate>Sat, 23 Nov 2024 10:13:09 +0100</lastBuildDate>
     <atom:link href="https://gharbaoui.github.io/posts/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Interrupts</title>
+      <link>https://gharbaoui.github.io/posts/interrupts/</link>
+      <pubDate>Sat, 23 Nov 2024 10:13:09 +0100</pubDate>
+      <guid>https://gharbaoui.github.io/posts/interrupts/</guid>
+      <description>&lt;p&gt;&lt;img loading=&#34;lazy&#34; src=&#34;https://gharbaoui.github.io/interrupts/cover.gif&#34;&gt;&lt;/p&gt;
+&lt;h3 id=&#34;interrupts&#34;&gt;Interrupts&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;what are interrupts?&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;why?&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;how?&lt;/strong&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;In short an interrupt is a request for the system to pause what it is currently executing and
+temporarily switch to handling something else, often a higher-priority task.&lt;/p&gt;
+&lt;p&gt;Imagine your software is busy performing a task—perhaps blinking an LED or managing something more complex.
+Suddenly, an unexpected event occurs: a button is pressed, a divide-by-zero error arises,
+or a PC sensor detects overheating. How do you handle this exceptional scenario? Are you even the one managing it?
+One approach is polling, where the software continuously checks for events in a loop—a “super loop.”
+While this might work for simple systems, as the number of events grows, this approach becomes inefficient
+and quickly overwhelms the system. It may even become impossible to respond to all events in a timely manner.&lt;/p&gt;</description>
+    </item>
     <item>
       <title>From Power Up to Main: The Journey of Code Execution</title>
       <link>https://gharbaoui.github.io/posts/from_powerup_to_main_a_jouney_of_code_execution/</link>
