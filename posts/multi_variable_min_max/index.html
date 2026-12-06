@@ -1,0 +1,3765 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>min/max in multi variable calc | What I Understood</title>
+<meta name="keywords" content="">
+<meta name="description" content="well i was playing around with some multivariable functions,
+and sometimes i found myself needing to find a minimum value
+i did &ldquo;learn&rdquo; how to do it but as time went by i found myself needing it again
+and i&rsquo;m a big fan of intuition, i don&rsquo;t just want to apply some magic spell and boom, get the answer
+i want to understand why those equations (the &ldquo;magic spells&rdquo;) actually make sense">
+<meta name="author" content="Mohamed El Gharbaoui">
+<link rel="canonical" href="https://gharbaoui.github.io/posts/multi_variable_min_max/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.95ae6e9689bd0037456375629f411acbf8ed76e0e9a7599900ad281f9526dee6.css" integrity="sha256-la5ulom9ADdFY3Vin0Eay/jtduDpp1mZAK0oH5Um3uY=" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://gharbaoui.github.io/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://gharbaoui.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://gharbaoui.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://gharbaoui.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://gharbaoui.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://gharbaoui.github.io/posts/multi_variable_min_max/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body);"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    renderMathInElement(document.body, {
+        delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false},
+            {left: "\\[", right: "\\]", display: true}
+        ],
+        throwOnError: false
+    });
+});
+</script>
+
+
+<script type="importmap">
+{
+  "imports": {
+    "numpy-ts": "https://cdn.jsdelivr.net/npm/numpy-ts/dist/numpy-ts.browser.js"
+  }
+}
+</script>
+
+<script
+  type="module"
+  src="https://cdn.jsdelivr.net/npm/@wanimjs/wanim/browser/wanim-element.browser.js">
+</script>
+
+
+
+<meta property="og:url" content="https://gharbaoui.github.io/posts/multi_variable_min_max/">
+  <meta property="og:site_name" content="What I Understood">
+  <meta property="og:title" content="min/max in multi variable calc">
+  <meta property="og:description" content="well i was playing around with some multivariable functions, and sometimes i found myself needing to find a minimum value
+i did “learn” how to do it but as time went by i found myself needing it again and i’m a big fan of intuition, i don’t just want to apply some magic spell and boom, get the answer i want to understand why those equations (the “magic spells”) actually make sense">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2024-09-10T16:50:23+00:00">
+    <meta property="article:modified_time" content="2024-09-10T16:50:23+00:00">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="min/max in multi variable calc">
+  <meta name="twitter:description" content="well i was playing around with some multivariable functions, and sometimes i found myself needing to find a minimum value
+i did “learn” how to do it but as time went by i found myself needing it again and i’m a big fan of intuition, i don’t just want to apply some magic spell and boom, get the answer i want to understand why those equations (the “magic spells”) actually make sense">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "https://gharbaoui.github.io/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "min/max in multi variable calc",
+      "item": "https://gharbaoui.github.io/posts/multi_variable_min_max/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "min/max in multi variable calc",
+  "name": "min\/max in multi variable calc",
+  "description": "well i was playing around with some multivariable functions, and sometimes i found myself needing to find a minimum value\ni did \u0026ldquo;learn\u0026rdquo; how to do it but as time went by i found myself needing it again and i\u0026rsquo;m a big fan of intuition, i don\u0026rsquo;t just want to apply some magic spell and boom, get the answer i want to understand why those equations (the \u0026ldquo;magic spells\u0026rdquo;) actually make sense\n",
+  "keywords": [
+    
+  ],
+  "articleBody": "well i was playing around with some multivariable functions, and sometimes i found myself needing to find a minimum value\ni did “learn” how to do it but as time went by i found myself needing it again and i’m a big fan of intuition, i don’t just want to apply some magic spell and boom, get the answer i want to understand why those equations (the “magic spells”) actually make sense\nso i decided to work it out myself, so that next time i encounter them, i’ll just go visit my blog and hopefully get my intuation back\nbut before we jump into multivariable functions, let’s start with a single variable how would you find the minimum or maximum of an equation?\nwell, luckily, with a single variable, it’s not that hard take a look at the picture below\nnotice something? the minimum and maximum happen when f' = 0. is that a coincidence?\nwell, no! it actually makes sense. let’s assume that a minimum or maximum can occur even when f' != 0.\nlook at the yellow point. since f' != 0, it means that moving slightly to the right or left will change the height of f in this case, moving to the right gets us a higher value, so it cannot be a maximum and it cannot be a minimum either, because we can simply move a little to the left and get a lower value\nthe same reasoning applies to the red point, just in the opposite direction\nso it does make sense that a minimum or maximum cannot occur when f' != 0\nbut does that mean that whenever f' = 0, we automatically have a minimum or maximum?\nwell, let’s figure that out using intuition too. what does f' = 0 actually mean?\nit means that, at that particular point, moving slightly to the right or left doesn’t change the height to the first-order approximation in other words, the slope is flat. so it could be a minimum or a maximum, but which one? how can we tell?\nas you can see, a maximum happens when f' is positive before $x_0$ and becomes negative after $x_0$\nwhat does that tell us? well, it means that f' is getting smaller as we move through $x_0$ and what tells us how f' is changing? that’s right, f''!\nin this case, f'' \u003c 0.\nso the combination f' = 0 and f'' \u003c 0 gives us a local maximum.\nwe can use exactly the same reasoning for a minimum, just in the opposite direction.\nbut what about when f''=0 look at the picture below\nbtw given $ f(x) = x^{3} $ and $ g(x) = 1 + x^{4} $, it means that $f’’(x) = 6x$ and $g’’(x) = 12x^{2}$, which as you can see at $x_0$ they will be zero and there’s case where it’s min hint (green graph) and sometimes it’s not min and not max hence (yellow graph), so we need to investigate more,\nwell what does $f’’(x_0) = 0$ mean?\nas you can see it says hey if you move slightly like $dx$ from $x_0$ slop should not change (orange, yellow) segments, so does that mean that $f’$ is going to stay constant forever well no as you can see from the picture if we move far enough say $\\Delta x$ we see that $f’$ will eventially start changing, so what is going on why $f’’=0$ says hey this is going to stay constant but it’s not well actually $f’’=0$ it does not say that in absolute terms it says that hey locally there will be no change not far in the future $\\Delta x$ as you see in the pic above.\nso what can we do let’s look at the pic below\nif we have $\\frac{d^{2}y}{dx^{2}} = 0$ we can not answer the question of how $\\frac{dy}{dx}$ will change and in effect we can not answer the question of whether it’s max or not, but hold one look at the orange part (x\u003e0 and y\u003e0), we see that $\\frac{d^{2}y}{dx^{2}}$ will be greater than zero which in effect means that $\\frac{dy}{dx}$ will be increasing which will cause $f(x)$ to increase so definitly not max, but it could min, well look at the next pic\nwell do the same as before we see that $\\frac{d^{2}y}{dx^{2}}$ will be less than zero if we move a bit left green area (x\u003c0 and y\u003c0), which in turn says $\\frac{dy}{dx}$ that it should decrease which says that $f(x)$ should decrease so defnitly not min, so if it seems that if $\\frac{d^{2}y}{dx^{2}}$ changes sign around the criticl point it’s neither max nor min\nNOTE REMEBER THAT WE ARE TALKING ONLY WHEN $\\frac{dy}{dx}=0$,\nokay let’s do one final example graph below is interactive so you could experiment to see the ideas in action click switch will change color of the small dot to allow to track as you change other’s via blue slider below\n$$ \\frac{d^{4}f}{dx^{4}} = \\frac{24}{10} \u003e0 \\qquad \\frac{d^{3}f}{dx^{3}} = 0 $$\nthe fourth derivative tells us that if we move slightly to the right, the third derivative goes up (becomes positive)\nand if we move slightly to the left, the third derivative goes down (becomes negative)\nnow we have\n$$ \\frac{d^{3}f}{dx^{3}} \u003e 0 \\quad when \\quad x \u003e 0 $$\nand\n$$ \\frac{d^{3}f}{dx^{3}} \u003c 0 \\quad when \\quad x \u003c 0 $$\nwell what does this mean??\nwell, $\\frac{d^{3}f}{dx^{3}} \u003e 0 \\quad when \\quad x \u003e 0$\nthis means that $\\frac{d^{2}f}{dx^{2}}$ increases as we move to the right remember that $\\frac{d^{2}f}{dx^{2}} = 0$, so increasing means that it becomes positive\nand when $\\frac{d^{3}f}{dx^{3}} \u003c 0 \\quad when \\quad x \u003c 0$\nthis means that $\\frac{d^{2}f}{dx^{2}}$ decreases as we move to the right but remember, we’re on the left side of zero, so moving away from zero means moving the left!\ntherefore $\\frac{d^{2}f}{dx^{2}}$ actually increases as we move away from zero, becoming positive\nso second derivative is positive on both sides just means that it’s MIN.\nwell, the moral of the story is that if $\\frac{d^{2}f}{dx^{2}} = 0$, you can always move on to the third derivative, then the fourth, and so on, okey, where were we? Oh, right, multivariable functions\nmulti variable part okay let’s pick some sample functions just for demos, you can use your mouse to interacte with them, on down-left corner you can press ‘\u003e’ to go the next\nusually in multivariable function the trick is think of one dimention at time for example how does z changes as i move in x and keep y constant that’s it but it’s not helpful when it comes to min/max question does it, well let’s think of what we’ve established, before we noticed that the function is min or max when slop is zero i.e horizontal\nuse the sliders and your mouse to find a good viewing angle, and play with the scene for a bit, btw navigate to second surface using down-left arrow, notice something? a minimum or maximum can only happen at a point where both $\\frac{\\partial f}{\\partial x} = 0$ and $\\frac{\\partial f}{\\partial y} = 0$, but here’s the intersting part as you can see in the second surface(green) this condition is not sufficient, up to this point it should be obvious to you why it makes sense that we need $\\frac{\\partial f}{\\partial x} = 0$ and $\\frac{\\partial f}{\\partial y} = 0$, because anyone of them is not zero it means it’s still going up or down, does not matter, because if up it means it can not be a max, if down it means can not be a min, and i could just move in opposite direction to go where i want\nboth partial derivatives are zero, and yet this point is neither a minumum or maximum, WHY?? so in our example(green surface) moving along x-axis would increase the function so it can not be MAX, in the same point if we move along y-axis it would decrease so it can not be MIN, as you can see it can not be MIN or MAX. and notice something here: compared to single-variable functions, where we were asking whether a critical point is minimum or maximum, we now have another possibility: neither this is called saddle point BTW\nbut maybe, just maybe, we can go a little further we already know that both partial derivatives are zero, but that alone doesn’t tell us whether we’re at a minimum, maximum, or saddle point so let’s look at something else: the second partial derivatives\nremember what we learned in single-variable functions if: $\\dot{f}=0$ and $\\ddot{f}\u003e0$, we have minimum why? because the slope is increasing, i.e $\\dot{f}\u003e0$ which in turn mean that the function $f$ will start to increase i.e it was min, we can use the same idea here, but now we have two directions to investigate, let’s look at the green surface again\n$$ \\frac{\\partial^2 f}{\\partial x^2}\u003e0 \\qquad\\text{and}\\qquad \\frac{\\partial^2 f}{\\partial y^2}\u003c0 $$\nremember, both first partials derivatives are zero at our crictical point\nnow, the positive second partial derivative tells us that the slope along the x-direction is increasing, since the slope was zero at our critical point, moving away from it along the x-axis will increase the function’s value,\non the other hand, the negative second partial derivative tells us that the slope along the y-direction is decreasing, since the slope was was also zero there, moving away from the critical point along the y-axis will decrease the function’s value\nwell, by now it should be clear why this point is neither a minimum or maximum\nif we move along the x-axis, the function increases, so this point cannot be a maximum\nif we move along the y-axis, the function decreases, so this point cannot be a minimum\nand there we have it! we’ve found a way to use second derivatives to understand why this critical point is neither a minimum nor a maximum.\nthis is progress not the one you might be hoping for but progress nevertheless, okay we could use second partial derivative to rule out min or max, now let’s talk about the other one (red surface) we can see something there that the max happen when\n$$ \\frac{\\partial^2 f}{\\partial x^2}\u003c0 \\qquad\\text{and}\\qquad \\frac{\\partial^2 f}{\\partial y^2}\u003c0 $$\nand min happen when\n$$ \\frac{\\partial^2 f}{\\partial x^2}\u003e0 \\qquad\\text{and}\\qquad \\frac{\\partial^2 f}{\\partial y^2}\u003e0 $$\nokay??? is it that easy?? okay let’s assume so and ask our selves why would that be\nwell $\\frac{\\partial^2 f}{\\partial x^2}$ and $\\frac{\\partial^2 f}{\\partial y^2}$ having the same sign it means that if we move in x-direction or y-direction we are curving in the same way (not like before one up one down) either up i.e min or down i.e max, you might start to get feeling something is coming notice something we are only talking about x-direction and y-direction yeah it might be true that both agree on the way surface curves, which means yeah moving along x-axis we will go up and moving in y-axis we will move up so it must be min, well obviously not because there’s directions in between those condtions can be true and yet in another dirction in between disgrees with them\nfor example $\\frac{\\partial^2 f}{\\partial x^2} \u003e 0$ and $\\frac{\\partial^2 f}{\\partial y^2} \u003e 0$ and yet in some other direction (hint mixed partials) says hey we are going down, okay play with next graph btw values on the right represent second partial derivatives $\\frac{\\partial^2 f}{\\partial x^2}$, $\\frac{\\partial^2 f}{\\partial y^2}$ and blue one along the blue curve, don’t worry about calcultion it’s irrelevant for the story\ndid you see it even though the second partials $\\frac{\\partial^2 f}{\\partial x^2} = 2\u003e0$, $\\frac{\\partial^2 f}{\\partial y^2} = 2 \u003e 0$ have the same sign it’s obviously not min or max, since both positive you might think this has to be min (play with x,y slider you can see if you just see only those you can only go up), since first partials are zero, and both second partials are positive it means we move away from the critical point we are going to get heigher so we must be at minumum wrong, because follow the blue(purple slider) path and you can get lower, as you can see, so now what, well intuation says we don’t want to have the same sign only x-axis and y-axis we want to have the same sign along any direction, something like below\nif you played with it a bit you can see we only can go up, so it’s must be a min, how do we deal with it, how can we quantify that, we want that the sign of second partial (in any direction) to be the same!!!!, okay what we have is $f(x, y) = ….$, but we can transform the function to be like $f(\\theta, t) = …$, and that is not that hard to do $x = t * \\cos(\\theta)$ and $y = t * \\sin(\\theta)$, with this new way of looking at the function we can think of the function is taking direction $\\theta$ btw is relative to x-axis, and $t$ how much distance in that direction from the origin, play a bit with scene below.\nand remember $\\frac{\\partial f}{\\partial x} = 0$ and $\\frac{\\partial f}{\\partial y} = 0$, how to read the graph is like this blue number on TOP RIGHT represent second partial derivative in blue direction, and yellow number represent slope NEAR the critical point so you could see the effect of second partial derivative on it because if we stay at criticl point it’s going to be staying at zero and that does not tell you that much, move slider and you will see that there’s cases where function will go up, and there’s cases where it will go down so can not be min or max, and now we have nice way to talk about it ($f(\\theta, t) = …$), if $\\frac{\\partial^{2}f}{\\partial t^{2}} = …$ does not change sign in any direction(by that we mean any $\\theta$) it means we are at min or max, okay let’s pick example so we are not talking in the skies $$ f(x, y) = \\frac{x^{2}}{2} + \\frac{y^{2}}{4} + x \\cdot y $$\n$$ x(t, \\theta) = t \\cdot \\cos(\\theta) $$ $$ y(t, \\theta) = t \\cdot \\sin(\\theta) $$\nlet’s substitute that\n$$ F(\\theta, t) = f(x(t, \\theta), y(t, \\theta)) $$\n$$ F(\\theta, t) = \\frac{t^{2}\\cos(\\theta)^{2}}{2} + \\frac{t^{2}\\sin(\\theta)^{2}}{4} + t^{2}\\cos(\\theta)\\sin(\\theta) $$\n$$ F(\\theta, t) = \\frac{t^2}{2} [\\cos(\\theta)^{2} + \\frac{\\sin(\\theta)^{2}}{2} + 2 \\sin(\\theta) \\cos(\\theta)] $$ $$ F(\\theta, t) = \\frac{t^2}{2} [\\cos(\\theta)^{2} + \\frac{\\sin(\\theta)^{2}}{2} + \\sin(2\\theta)] $$\nnow we could investigate this $$\\frac{\\partial^{2}f}{\\partial t^{2}}$$ if this ever changes sign it means not max nor min\nokay in our example it’s\n$$ \\frac{\\partial^{2}f}{\\partial t^{2}} = \\frac{\\cos(\\theta)^{2}}{2} + \\frac{\\sin(\\theta)^{2}}{4} + \\cos(\\theta)\\sin(\\theta) $$\nso if this sometimes negative sometimes postive it means saddel point, notice something without doing in calc this can sometimes be postive sometime negative because $\\frac{\\cos(\\theta)^{2}}{2} + \\frac{\\sin(\\theta)^{2}}{4} \u003e 0$ “but not bigger than $1/2$” but notice the other part $\\cos(\\theta)\\sin(\\theta) = \\sin(2\\cdot\\theta)/2$ can become $-1/2$ which mean yeah it can become negative btw at this point this is just a feeling not concerate,\nbut hold on why “but not bigger than $1/2$” because of the fractions that we had in the original functions $\\frac{x^{2}}{2}$ and $\\frac{y^{2}}{4}$, which means we could update the original function to be like $2x^{2}$ and $2y^{2}$ instead let’s try it\nas you can see go in any direction you want second partial is positive, and slope is postive near it, which means move any way you can, you can only go up, which means we are at min, that’s nice, which means if somehow we can answer whehter $\\frac{\\partial^{2}f}{\\partial t^{2}}$ will not change sign we can answer whether it’s min or max or saddel, but before we move on, can we write $\\frac{\\partial^{2}f}{\\partial t^{2}}$ relative to the original function instead of all the $\\cos(\\theta)$, $\\sin(\\theta)$ flying around, i imagine that would be tricky to deal with, btw we don’t need $F(\\theta, t)$ we care only about second derivative with respect to $t$, so let’s do it,\nremeber we have $$ F(\\theta, t) = f(x, y) $$\nand we know that\n$$ x = t \\cdot \\cos(\\theta) \\qquad y = t \\cdot \\sin(\\theta) $$\nand our question is how does $F$ changes as we change $t$ well we know it’s going to change the same way $f(x, y)$ changes, using chain rule (it would help if you learn a bit about chain rule before you move on) we’ll have\n$$ dx = \\dot{x} \\cdot dt \\qquad dy = \\dot{y} \\cdot dt $$\ni.e changing a $t$ a bit would lead to changing $x(\\theta, t)$ and $y(\\theta, t)$, which in turn changes $f(x, y)$\nand we know that changing x by $dx$ alone is\n$$ df = \\frac{\\partial f}{\\partial x} \\cdot dx $$\nand changing y by $dy$\n$$ df = \\frac{\\partial f}{\\partial y} \\cdot dy $$\nso changing $t$ by $dt$ which in turn changes $x(\\theta, t)$ and $y(\\theta, t)$ it mean just combine both changes. (classic chain rule)\n$$ df = \\frac{\\partial f}{\\partial x} \\cdot \\dot{x} \\cdot dt + \\frac{\\partial f}{\\partial y} \\cdot \\dot{y} \\cdot dt $$\nand we know\n$$ \\dot{x} = \\cos(\\theta) \\quad \\dot{y} = \\sin(\\theta) $$\nwhich means\n$$ df = \\frac{\\partial f}{\\partial x} \\cdot \\cos(\\theta) \\cdot dt + \\frac{\\partial f}{\\partial y} \\cdot \\sin(\\theta) \\cdot dt $$\n$$ \\frac{\\partial f}{\\partial t}= \\frac{\\partial f}{\\partial x} \\cdot \\cos(\\theta) + \\frac{\\partial f}{\\partial y} \\cdot \\sin(\\theta) $$\ndoing the same again would get you\n$$ \\frac{\\partial^{2} f}{\\partial t^{2}}= \\frac{\\partial^{2} f}{\\partial x^{2}} \\cdot \\cos(\\theta)^{2} + 2 \\cdot \\frac{\\partial^{2} f}{\\partial y \\partial x} \\cdot \\cos(\\theta) \\sin(\\theta) + \\frac{\\partial^{2} f}{\\partial y^{2}} \\cdot \\sin(\\theta)^{2} $$\nlet’s factor out $\\cos(t)^{2}$\n$$ \\frac{\\partial^2 f}{\\partial t^2} = \\cos^2(\\theta) \\left[ \\frac{\\partial^2 f}{\\partial x^2} + 2\\tan(\\theta)\\frac{\\partial^2 f}{\\partial y\\partial x} + \\tan^2(\\theta)\\frac{\\partial^2 f}{\\partial y^2} \\right] $$\nremember why are we here if somehow can guarantee that second partial always have the same sign we are either min or max, notice something second partial does not really depend on $t$, only on $\\theta$ so let’s think of this function, it’s a function of $\\theta$ only and not changing sign really mean either the function is always above the line $y=0$ or below it,\nwhich means that if we think of this as normal function it does not have any roots, and remember all partials involved in the equations are constants so don’t get intimidated by them, the only variable in play is $\\theta$\nand looking at the factored out part $\\cos(\\theta)^{2}$ has no say in the answer because it’s always positive, so let’s not care about it, and just get rid of it and make it like new function\n$$ h(\\theta) = \\left[ \\frac{\\partial^2 f}{\\partial x^2} + 2\\tan(\\theta)\\frac{\\partial^2 f}{\\partial y\\partial x} + \\tan^2(\\theta)\\frac{\\partial^2 f}{\\partial y^2} \\right] $$\ndid you see it???\nlet’s set $X = tan(\\theta)$\n$$ \\left[ X^2\\frac{\\partial^2 f}{\\partial y^2} + 2X\\frac{\\partial^2 f}{\\partial y \\partial x} + \\frac{\\partial^2 f}{\\partial x^2}\\right] $$\nthis is just quadratic formula, which means in order for the entire story to be min/max it should not have any solution?? why well because if it has solution it means it corossed $y=0$ line, which means sometimes it was negative and sometimes it’s postive so the original surfaces in some direction it’s going up, and some other direction it’s going doing, so no min or max.\nand in order to have no solution\n$$ \\sqrt{4 \\cdot \\frac{\\partial^2 f}{\\partial y \\partial x}^{2} - 4 \\cdot \\frac{\\partial^2 f}{\\partial y^2} \\cdot \\frac{\\partial^2 f}{\\partial x^2}\u003c0} $$\ni.e\n$$ \\frac{\\partial^2 f}{\\partial y^2} \\cdot \\frac{\\partial^2 f}{\\partial x^2} - \\frac{\\partial^2 f}{\\partial y \\partial x}^{2} \u003e 0 $$\nnow we can answer the question easy whether it’s saddel point or not, now we know it’s either min or max, that’s it but which one? don’t worry this is easy because we know that if $\\frac{\\partial^2 f}{\\partial t^2} \u003e 0$ it’s curving up, i.e we should be at MIN if $\\frac{\\partial^2 f}{\\partial t^2} \u003c 0$ it’s MAX, okay!!! then how do we know if $\\frac{\\partial^2 f}{\\partial t^2}$ is negative or positive, what are we going to plug values and check??, well no need to do so because notice what is being multipled by $ X^{2} $, that is the one controlling whether qudractice is curving up or down, postive means up, negative going down.\n$$ \\left[ X^2\\frac{\\partial^2 f}{\\partial y^2} + 2X\\frac{\\partial^2 f}{\\partial y \\partial x} + \\frac{\\partial^2 f}{\\partial x^2}\\right] $$\nso if $\\frac{\\partial^2 f}{\\partial y^2}\u003e0$ it means surface curving up i.e min, dah, and it does not matter if it’s $\\frac{\\partial^2 f}{\\partial x^2}$, because we already established that they should be curving in the same direction, that’s why you might find online $\\frac{\\partial^2 f}{\\partial x^2}$ used, and you could reach the same if you factored out $\\sin(\\theta)$ instead of $\\cos(\\theta)$ earlier\n",
+  "wordCount" : "3451",
+  "inLanguage": "en",
+  "datePublished": "2024-09-10T16:50:23Z",
+  "dateModified": "2024-09-10T16:50:23Z",
+  "author":{
+    "@type": "Person",
+    "name": "Mohamed El Gharbaoui"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://gharbaoui.github.io/posts/multi_variable_min_max/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "What I Understood",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://gharbaoui.github.io/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://gharbaoui.github.io/" accesskey="h" title="What I Understood (Alt + H)">What I Understood</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://gharbaoui.github.io/categories/" title="Categories">
+                    <span>Categories</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://gharbaoui.github.io/tags/" title="Tags">
+                    <span>Tags</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    <nav class="breadcrumbs" role="navigation" aria-label="Breadcrumb">
+            <a href="/">Home</a>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            <a href="/posts/">Posts</a>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+        <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+</nav>
+    <h1 class="post-title entry-hint-parent">
+      min/max in multi variable calc
+    </h1>
+    <div class="post-meta">
+
+<span title='2024-09-10T16:50:23+00:00'>September 10, 2024</span>&nbsp;·&nbsp;<span>Mohamed El Gharbaoui</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><p>well i was playing around with some multivariable functions,
+and sometimes i found myself needing to find a minimum value</p>
+<p>i did &ldquo;learn&rdquo; how to do it but as time went by i found myself needing it again
+and i&rsquo;m a big fan of intuition, i don&rsquo;t just want to apply some magic spell and boom, get the answer
+i want to understand why those equations (the &ldquo;magic spells&rdquo;) actually make sense</p>
+<p>so i decided to work it out myself, so that next time i encounter them, i&rsquo;ll just go visit my blog and hopefully get my intuation back</p>
+<p>but before we jump into multivariable functions, let&rsquo;s start with a single variable
+how would you find the minimum or maximum of an equation?</p>
+<p>well, luckily, with a single variable, it&rsquo;s not that hard
+take a look at the picture below</p>
+<p><img loading="lazy" src="/min_max/1.png"></p>
+<wanim-scene quality="-qm">
+  <script type="text/x-python">
+
+from manim import *
+
+class Interactive(InteractiveScene):
+    def blueprint(self):
+
+        axes = Axes(
+            axis_config={
+                'include_ticks': False,
+            },
+            x_axis_config={
+                'color': RED,
+            },
+            y_axis_config={
+                'color': GREEN,
+            }
+        )
+
+        def eq(x):
+            return x**3 - 3*x
+
+        def derivative(x):
+            return 3*x**2 - 3
+
+        g = axes.plot(eq, color=YELLOW)
+
+        dx = 0.4
+
+        slider = Slider(
+            start=axes.c2p(-4, 3),
+            end=axes.c2p(-1, 3),
+            init_value=0,
+            value_range=(-2, 2),
+            color=BLUE,
+        )
+
+        def get_tangent():
+            x = slider.get_value()
+
+            return Line(
+                stroke_width=10,
+                start=axes.c2p(
+                    x - dx,
+                    eq(x) - derivative(x) * dx
+                ),
+                end=axes.c2p(
+                    x + dx,
+                    eq(x) + derivative(x) * dx
+                ),
+                color=BLUE,
+            )
+
+        tangent_line = get_tangent()
+
+        tangent_line.add_reaction(
+            lambda m: m.become(get_tangent())
+        )
+
+        self.add(axes, g, tangent_line, slider)
+
+  </script>
+</wanim-scene>
+
+
+<p>notice something? the minimum and maximum happen when <code>f' = 0</code>. is that a coincidence?</p>
+<p>well, no! it actually makes sense. let&rsquo;s assume that a minimum or maximum can occur even when <code>f' != 0</code>.</p>
+<p><img loading="lazy" src="/min_max/4.png"></p>
+<p>look at the yellow point. since <code>f' != 0</code>,
+it means that moving slightly to the right or left will change the height of <code>f</code>
+in this case, moving to the right gets us a higher value, so it cannot be a maximum
+and it cannot be a minimum either, because we can simply move a little to the left and get a lower value</p>
+<p>the same reasoning applies to the red point, just in the opposite direction</p>
+<p>so it does make sense that a minimum or maximum cannot occur when <code>f' != 0</code></p>
+<p>but does that mean that whenever <code>f' = 0</code>, we automatically have a minimum or maximum?</p>
+<p>well, let&rsquo;s figure that out using intuition too. what does <code>f' = 0</code> actually mean?</p>
+<p>it means that, at that particular point,
+moving slightly to the right or left doesn&rsquo;t change the height <em>to the first-order approximation</em>
+in other words, the slope is flat. so it could be a minimum or a maximum, but which one? how can we tell?</p>
+<p><img loading="lazy" src="/min_max/2.png"></p>
+<p>as you can see, a maximum happens when <code>f'</code> is positive before $x_0$ and becomes negative after $x_0$</p>
+<p>what does that tell us? well, it means that <code>f'</code> is getting smaller as we move through $x_0$
+and what tells us how <code>f'</code> is changing? that&rsquo;s right, <code>f''</code>!</p>
+<p>in this case, <code>f'' &lt; 0</code>.</p>
+<p>so the combination <code>f' = 0</code> and <code>f'' &lt; 0</code> gives us a local maximum.</p>
+<p>we can use exactly the same reasoning for a minimum, just in the opposite direction.</p>
+<p><img loading="lazy" src="/min_max/3.png"></p>
+<p>but what about when <code>f''=0</code>  look at the picture below</p>
+<p><img loading="lazy" src="/min_max/5.png"></p>
+<p>btw given  $ f(x) = x^{3} $ and $ g(x) = 1 + x^{4} $, it means that $f&rsquo;&rsquo;(x) = 6x$  and $g&rsquo;&rsquo;(x) = 12x^{2}$,
+which as you can see at $x_0$ they will be zero and there&rsquo;s case where it&rsquo;s min hint (green graph) and
+sometimes it&rsquo;s not min and not max hence (yellow graph), so we need to investigate more,</p>
+<p>well what does $f&rsquo;&rsquo;(x_0) = 0$ mean?</p>
+<p><img loading="lazy" src="/min_max/6.png"></p>
+<p>as you can see it says hey if you move slightly like $dx$ from $x_0$ slop should not change (orange, yellow) segments,
+so does that mean that $f&rsquo;$ is going to stay constant forever well no as you can see from the picture if we
+move far enough say $\Delta x$ we see that $f&rsquo;$ will eventially start changing, so what is going on why $f&rsquo;&rsquo;=0$
+says hey this is going to stay constant but it&rsquo;s not well actually $f&rsquo;&rsquo;=0$ it does not say that in absolute terms
+it says that hey locally there will be no change not far in the future $\Delta x$ as you see in the pic above.</p>
+<p>so what can we do let&rsquo;s look at the pic below</p>
+<p><img loading="lazy" src="/min_max/7_1.png"></p>
+<p>if we have $\frac{d^{2}y}{dx^{2}} = 0$ we can not answer the question of how $\frac{dy}{dx}$ will change and in effect
+we can not answer the question of whether it&rsquo;s max or not, but hold one look at the orange part (x&gt;0 and y&gt;0),
+we see that $\frac{d^{2}y}{dx^{2}}$ will be greater than zero which in effect means that $\frac{dy}{dx}$ will be increasing
+which will cause $f(x)$ to increase so definitly not max, but it could min, well look at the next pic</p>
+<p><img loading="lazy" src="/min_max/8_1.png"></p>
+<p>well do the same as before we see that $\frac{d^{2}y}{dx^{2}}$ will be less than zero if we move a bit left green area (x&lt;0 and y&lt;0),
+which in turn says $\frac{dy}{dx}$ that it should decrease which says that $f(x)$ should decrease so defnitly not min,
+so if it seems that if $\frac{d^{2}y}{dx^{2}}$ changes sign around the criticl point it&rsquo;s neither max nor min</p>
+<p>NOTE REMEBER THAT WE ARE TALKING ONLY WHEN $\frac{dy}{dx}=0$,</p>
+<p>okay let&rsquo;s do one final example graph below is interactive so you could experiment to see the ideas in action
+click switch will change color of the small dot to allow to track as you change other&rsquo;s via blue slider below</p>
+<wanim-scene quality="-qm">
+  <script type="text/x-python">
+
+from manim import *
+
+class MinMax(InteractiveScene):
+    def blueprint(self):
+        axes = Axes(
+            axis_config= {
+                'include_ticks':False,
+                'stroke_opacity':.3,
+            },
+            x_axis_config = {
+                'color':RED,
+            },
+            y_axis_config = {
+                'color':GREEN,
+            }
+        )
+
+        def eq(x):
+            return x**4/10 + 1
+
+        def first_derivative(x):
+            return (4*x**3)/10
+
+        def second_derivative(x):
+            return (3*4*x**2)/10
+
+        def third_derivative(x):
+            return (2*3*4*x)/10
+
+        def fourth_derivative(x):
+            return (2*3*4)/10
+
+        p = axes.plot(
+            lambda x: eq(x),
+            x_range=(-2, 2),
+            color=GREEN_E,
+        )
+
+        eq_switch = Switch(False)
+        eq1_switch = Switch(False)
+        eq2_switch = Switch(False)
+        eq3_switch = Switch(False)
+        eq4_switch = Switch(False)
+
+        legend = VGroup()
+        legend.add(
+            VGroup(MathTex(
+                r"f(x) = \frac{x^{4}}{10} + 1",
+                color=GREEN,
+            ), eq_switch).arrange(LEFT, buf=.3)
+        )
+        legend.add(
+            VGroup(MathTex(
+                r"\frac{df}{dx} = \frac{4x^{3}}{10}",
+                color=YELLOW,
+            ), eq1_switch).arrange(LEFT, buff=.3)
+        )
+        legend.add(
+            VGroup(MathTex(
+                r"\frac{d^{2}f}{dx^{2}} = \frac{12x^{2}}{10}",
+                color=PINK,
+            ),eq2_switch).arrange(LEFT, buff=.3)
+        )
+        legend.add(
+            VGroup(MathTex(
+                r"\frac{d^{3}f}{dx^{3}} = \frac{24x}{10}",
+                color=PURPLE,
+            ), eq3_switch).arrange(LEFT, buff=.3)
+        )
+        legend.add(
+            VGroup(MathTex(
+                r"\frac{d^{4}x}{dx^{4}} = \frac{24}{10}",
+                color=WHITE,
+            ), eq4_switch).arrange(LEFT,buff=.3)
+        )
+
+        legend.arrange(DOWN, buff=0.1)
+
+        pd1 = axes.plot(
+            lambda x: first_derivative(x),
+            x_range=(-2, 2),
+            stroke_width=1,
+            color=YELLOW,
+        )
+        pd2 = axes.plot(
+            lambda x: second_derivative(x),
+            x_range=(-2, 2),
+            stroke_width=1,
+            color=PINK,
+        )
+        pd3 = axes.plot(
+            lambda x: third_derivative(x),
+            x_range=(-2, 2),
+            stroke_width=1,
+            color=PURPLE,
+        )
+        pd4 = axes.plot(
+            lambda x: fourth_derivative(x),
+            x_range=(-2, 2),
+            stroke_width=1,
+            color=WHITE,
+        )
+
+        xs = Slider(
+            start=axes.c2p(-1, -1),
+            end=axes.c2p(1, -1),
+            value_range=(-1, 1),
+            init_value=0,
+            color=BLUE,
+        )
+
+        d = Dot().set_color(GREEN).scale(.3)
+        d.add_reaction(lambda m: m.set_radius().set_color(RED if eq_switch.get_value() else GREEN).move_to(axes.c2p(xs.get_value(), eq(xs.get_value()))))
+
+        d1 = Dot().set_color(YELLOW).scale(.3)
+        d1.add_reaction(lambda m: m.set_color(RED if eq1_switch.get_value() else GREEN).move_to(axes.c2p(xs.get_value(), first_derivative(xs.get_value()))))
+
+        d2 = Dot().set_color(PINK).scale(.3)
+        d2.add_reaction(lambda m: m.set_color(RED if eq2_switch.get_value() else PINK).move_to(axes.c2p(xs.get_value(), second_derivative(xs.get_value()))))
+
+        d3 = Dot().set_color(PURPLE).scale(.3)
+        d3.add_reaction(lambda m: m.set_color(RED if eq3_switch.get_value() else PURPLE).move_to(axes.c2p(xs.get_value(), third_derivative(xs.get_value()))))
+
+        d4 = Dot().set_color(WHITE).scale(.3)
+        d4.add_reaction(lambda m: m.set_color(RED if eq4_switch.get_value() else WHITE).move_to(axes.c2p(xs.get_value(), fourth_derivative(xs.get_value()))))
+
+        graph = VGroup(axes, p, pd1, pd2, pd3, pd4, xs, d, d1, d2, d3, d4)
+        graph.scale(2.1, about_point=axes.c2p(0, 1))
+        self.add(graph)
+
+        legend.move_to(axes.c2p(-2.8, 1))
+
+        # legend.scale()
+        self.add(legend)
+
+
+  </script>
+</wanim-scene>
+
+
+<p>$$
+\frac{d^{4}f}{dx^{4}} = \frac{24}{10} &gt;0 \qquad \frac{d^{3}f}{dx^{3}} = 0
+$$</p>
+<p>the fourth derivative tells us that if  we move slightly to the <strong>right</strong>,
+the third derivative goes up (becomes positive)</p>
+<p>and if we move slightly to the <strong>left</strong>, the third derivative goes down (becomes negative)</p>
+<p>now we have</p>
+<p>$$
+\frac{d^{3}f}{dx^{3}} &gt; 0 \quad when \quad x &gt; 0
+$$</p>
+<p>and</p>
+<p>$$
+\frac{d^{3}f}{dx^{3}} &lt; 0 \quad when \quad x &lt; 0
+$$</p>
+<p>well what does this mean??</p>
+<p>well, $\frac{d^{3}f}{dx^{3}} &gt; 0 \quad when \quad x &gt; 0$</p>
+<p>this means that $\frac{d^{2}f}{dx^{2}}$ increases as we move to the <strong>right</strong>
+remember that $\frac{d^{2}f}{dx^{2}} = 0$, so increasing means that it becomes positive</p>
+<p>and when $\frac{d^{3}f}{dx^{3}} &lt; 0 \quad when \quad x &lt; 0$</p>
+<p>this means that $\frac{d^{2}f}{dx^{2}}$ decreases as we move to the <strong>right</strong>
+but remember, we&rsquo;re on the left side of <strong>zero</strong>, so moving away from zero
+means moving the left!</p>
+<p>therefore $\frac{d^{2}f}{dx^{2}}$ actually increases as we move away from zero, becoming positive</p>
+<p>so second derivative is positive on both sides just means that it&rsquo;s <strong>MIN</strong>.</p>
+<p>well, the moral of the story is that if $\frac{d^{2}f}{dx^{2}} = 0$, you can always move on to the third derivative, then the fourth,
+and so on, okey, where were we? Oh, right, multivariable functions</p>
+<h3 id="multi-variable-part">multi variable part<a hidden class="anchor" aria-hidden="true" href="#multi-variable-part">#</a></h3>
+<p>okay let&rsquo;s pick some sample functions just for demos, you can use your mouse to interacte with them, on down-left corner you can press &lsquo;&gt;&rsquo; to go the next</p>
+<wanim-scene quality="-qm">
+  <script type="text/x-python">
+
+
+from manim import *
+
+
+class MyThreedAxes(ThreeDAxes):
+    def __init__(
+        self,
+        activeScene,
+        x_range=(-6.0, 6.0, 1.0),
+        y_range=(-5.0, 5.0, 1.0),
+        z_range=(-4.0, 4.0, 1.0),
+        z_axis_config=None,
+        z_normal=DOWN,
+        depth=None,
+        x_custom=False,
+        x_ticks_handler=lambda x: Tex(str(x)),
+        y_custom=False,
+        y_ticks_handler=lambda x: Tex(str(x)),
+        z_custom=False,
+        z_ticks_handler=lambda x: Tex(str(x)),
+        **kwargs
+    ):
+        super().__init__(
+            x_range=x_range,
+            y_range=y_range,
+            z_range=z_range,
+            z_axis_config=z_axis_config,
+            z_normal=z_normal,
+            depth=depth,
+            **kwargs,
+        )
+
+        self.scene = activeScene
+
+        def attach_custom_tick_values(
+            handler,
+            xyz_range,
+            to_axes_point
+        ):
+            ticks_vg = VGroup()
+
+            steps_in_negative = int(xyz_range[0] / xyz_range[2])
+            steps_in_positive = int(xyz_range[1] / xyz_range[2])
+
+            start = steps_in_negative if steps_in_negative < 0 else 0
+            end = steps_in_positive
+
+            pos_value = xyz_range[0]
+
+            for tick_value in range(start, end + 1):
+                ticks_vg.add(
+                    handler(tick_value)
+                    .scale(0.4)
+                    .move_to(to_axes_point(pos_value))
+                )
+                pos_value += xyz_range[2]
+
+            return ticks_vg
+
+        if x_custom:
+            self.x_ticks = attach_custom_tick_values(
+                x_ticks_handler,
+                x_range,
+                lambda value: self.c2p(value, -0.35, 0)
+            )
+            self.add(self.x_ticks)
+
+        if y_custom:
+            self.y_ticks = attach_custom_tick_values(
+                y_ticks_handler,
+                y_range,
+                lambda value: self.c2p(-0.35, value, 0)
+            )
+            self.add(self.y_ticks)
+
+        if z_custom:
+            self.z_ticks = attach_custom_tick_values(
+                z_ticks_handler,
+                z_range,
+                lambda value: self.c2p(0, -0.35, value)
+            )
+            self.add(self.z_ticks)
+
+        # Coordinate planes
+
+        self.xy_plane = Surface(
+            lambda u, v: self.c2p(u, v, 0),
+            u_range=x_range[:2],
+            v_range=y_range[:2],
+            resolution=(32, 32),
+            fill_opacity=0.3,
+            checkerboard_colors=False,
+        ).set_color_by_gradient(RED, GREEN)
+
+        self.yz_plane = Surface(
+            lambda u, v: self.c2p(0, u, v),
+            u_range=y_range[:2],
+            v_range=z_range[:2],
+            resolution=(32, 32),
+            fill_opacity=0.3,
+            checkerboard_colors=False,
+        ).set_color_by_gradient(GREEN, BLUE)
+
+        self.zx_plane = Surface(
+            lambda u, v: self.c2p(u, 0, v),
+            u_range=x_range[:2],
+            v_range=z_range[:2],
+            resolution=(32, 32),
+            fill_opacity=0.3,
+            checkerboard_colors=False,
+        ).set_color_by_gradient(BLUE, RED)
+
+        self.xy_plane_active = False
+        self.yz_plane_active = False
+        self.zx_plane_active = False
+
+        self.toggle_xy_plane()
+        self.toggle_yz_plane()
+        self.toggle_zx_plane()
+
+    def toggle_xy_plane(self):
+        if self.xy_plane_active:
+            self.scene.remove(self.xy_plane)
+        else:
+            self.scene.add(self.xy_plane)
+
+        self.xy_plane_active = not self.xy_plane_active
+
+    def toggle_yz_plane(self):
+        if self.yz_plane_active:
+            self.scene.remove(self.yz_plane)
+        else:
+            self.scene.add(self.yz_plane)
+
+        self.yz_plane_active = not self.yz_plane_active
+
+    def toggle_zx_plane(self):
+        if self.zx_plane_active:
+            self.scene.remove(self.zx_plane)
+        else:
+            self.scene.add(self.zx_plane)
+
+        self.zx_plane_active = not self.zx_plane_active
+
+    def toggle_planes(self):
+        self.toggle_xy_plane()
+        self.toggle_yz_plane()
+        self.toggle_zx_plane()
+
+    def render_contour(
+        self,
+        x_range,
+        y_range,
+        level,
+        eq,
+        step=0.1,
+        color=YELLOW
+    ):
+        segs = get_contour_lines(
+            x_range,
+            y_range,
+            step,
+            level,
+            eq
+        )
+
+        shape = VGroup()
+
+        for s in segs:
+            start, end = s
+
+            shape.add(
+                Line(
+                    start=self.c2p(*start, level),
+                    end=self.c2p(*end, level),
+                    color=color,
+                )
+            )
+
+        return shape
+		
+
+class MyThreedAxes(ThreeDAxes):
+    def __init__(
+        self,
+        activeScene,
+        x_range=(-6.0, 6.0, 1.0),
+        y_range=(-5.0, 5.0, 1.0),
+        z_range=(-4.0, 4.0, 1.0),
+        z_axis_config=None,
+        z_normal=DOWN,
+        depth=None,
+        x_custom=False,
+        x_ticks_handler=lambda x: Tex(str(x)),
+        y_custom=False,
+        y_ticks_handler=lambda x: Tex(str(x)),
+        z_custom=False,
+        z_ticks_handler=lambda x: Tex(str(x)),
+        **kwargs
+    ):
+        super().__init__(
+            x_range=x_range,
+            y_range=y_range,
+            z_range=z_range,
+            z_axis_config=z_axis_config,
+            z_normal=z_normal,
+            depth=depth,
+            **kwargs,
+        )
+
+        self.scene = activeScene
+
+        def attach_custom_tick_values(
+            handler,
+            xyz_range,
+            to_axes_point
+        ):
+            ticks_vg = VGroup()
+
+            steps_in_negative = int(xyz_range[0] / xyz_range[2])
+            steps_in_positive = int(xyz_range[1] / xyz_range[2])
+
+            start = steps_in_negative if steps_in_negative < 0 else 0
+            end = steps_in_positive
+
+            pos_value = xyz_range[0]
+
+            for tick_value in range(start, end + 1):
+                ticks_vg.add(
+                    handler(tick_value)
+                    .scale(0.4)
+                    .move_to(to_axes_point(pos_value))
+                )
+                pos_value += xyz_range[2]
+
+            return ticks_vg
+
+        if x_custom:
+            self.x_ticks = attach_custom_tick_values(
+                x_ticks_handler,
+                x_range,
+                lambda value: self.c2p(value, -0.35, 0)
+            )
+            self.add(self.x_ticks)
+
+        if y_custom:
+            self.y_ticks = attach_custom_tick_values(
+                y_ticks_handler,
+                y_range,
+                lambda value: self.c2p(-0.35, value, 0)
+            )
+            self.add(self.y_ticks)
+
+        if z_custom:
+            self.z_ticks = attach_custom_tick_values(
+                z_ticks_handler,
+                z_range,
+                lambda value: self.c2p(0, -0.35, value)
+            )
+            self.add(self.z_ticks)
+
+        # Coordinate planes
+
+        self.xy_plane = Surface(
+            lambda u, v: self.c2p(u, v, 0),
+            u_range=x_range[:2],
+            v_range=y_range[:2],
+            resolution=(32, 32),
+            fill_opacity=0.3,
+            checkerboard_colors=False,
+        ).set_color_by_gradient(RED, GREEN)
+
+        self.yz_plane = Surface(
+            lambda u, v: self.c2p(0, u, v),
+            u_range=y_range[:2],
+            v_range=z_range[:2],
+            resolution=(32, 32),
+            fill_opacity=0.3,
+            checkerboard_colors=False,
+        ).set_color_by_gradient(GREEN, BLUE)
+
+        self.zx_plane = Surface(
+            lambda u, v: self.c2p(u, 0, v),
+            u_range=x_range[:2],
+            v_range=z_range[:2],
+            resolution=(32, 32),
+            fill_opacity=0.3,
+            checkerboard_colors=False,
+        ).set_color_by_gradient(BLUE, RED)
+
+        self.xy_plane_active = False
+        self.yz_plane_active = False
+        self.zx_plane_active = False
+
+        self.toggle_xy_plane()
+        self.toggle_yz_plane()
+        self.toggle_zx_plane()
+
+    def toggle_xy_plane(self):
+        if self.xy_plane_active:
+            self.scene.remove(self.xy_plane)
+        else:
+            self.scene.add(self.xy_plane)
+
+        self.xy_plane_active = not self.xy_plane_active
+
+    def toggle_yz_plane(self):
+        if self.yz_plane_active:
+            self.scene.remove(self.yz_plane)
+        else:
+            self.scene.add(self.yz_plane)
+
+        self.yz_plane_active = not self.yz_plane_active
+
+    def toggle_zx_plane(self):
+        if self.zx_plane_active:
+            self.scene.remove(self.zx_plane)
+        else:
+            self.scene.add(self.zx_plane)
+
+        self.zx_plane_active = not self.zx_plane_active
+
+    def toggle_planes(self):
+        self.toggle_xy_plane()
+        self.toggle_yz_plane()
+        self.toggle_zx_plane()
+
+    def render_contour(
+        self,
+        x_range,
+        y_range,
+        level,
+        eq,
+        step=0.1,
+        color=YELLOW
+    ):
+        segs = get_contour_lines(
+            x_range,
+            y_range,
+            step,
+            level,
+            eq
+        )
+
+        shape = VGroup()
+
+        for s in segs:
+            start, end = s
+
+            shape.add(
+                Line(
+                    start=self.c2p(*start, level),
+                    end=self.c2p(*end, level),
+                    color=color,
+                )
+            )
+
+        return shape
+		
+		
+
+class MinMax(InteractiveThreeDScene):
+
+    def blueprint(self):
+        axes = MyThreedAxes(
+            activeScene=self,
+            x_custom=True,
+            y_custom=True,
+            z_custom=True,
+            x_axis_config={
+                "color": RED,
+                "include_tip": True,
+            },
+            y_axis_config={
+                "color": GREEN,
+                "include_tip": True,
+            },
+            z_axis_config={
+                "color": BLUE,
+                "include_tip": True,
+            },
+        )
+
+        axes.toggle_planes()
+        self.add(axes)
+
+        def eq(x, y):
+            return -(x**2 + y**2) + 3
+
+        surface = Surface(
+            lambda x, y: axes.c2p(x, y, eq(x, y)),
+            u_range=(-2, 2),
+            v_range=(-2, 2),
+            resolution=(32, 32),
+            checkerboard_colors=False,
+            fill_opacity=1,
+            stroke_width=0,
+        )
+
+        surface.set_fill(BLUE, opacity=1)
+
+        label = (
+            Tex(r"f(x) = 3 - x^{2} - y^{2}")
+            .set_color(BLUE)
+            .to_edge(UL)
+        )
+
+        self.add(surface)
+        self.add_fixed_in_frame_mobjects(label)
+
+    def construct(self):
+        pass
+
+class MinMax_2(InteractiveThreeDScene):
+
+    def blueprint(self):
+        axes = MyThreedAxes(
+            activeScene=self,
+            x_custom=True,
+            y_custom=True,
+            z_custom=True,
+            x_axis_config={
+                "color": RED,
+                "include_tip": True,
+            },
+            y_axis_config={
+                "color": GREEN,
+                "include_tip": True,
+            },
+            z_axis_config={
+                "color": BLUE,
+                "include_tip": True,
+            },
+        )
+
+        axes.toggle_planes()
+        self.add(axes)
+
+        def eq(x, y):
+            return x**2 - (y**2)/2 + 1
+
+        surface = Surface(
+            lambda x, y: axes.c2p(x, y, eq(x, y)),
+            u_range=(-2, 2),
+            v_range=(-2, 2),
+            resolution=(32, 32),
+            checkerboard_colors=False,
+            fill_opacity=1,
+            stroke_width=0,
+        )
+
+        surface.set_fill(RED, opacity=1)
+
+        label = (
+            Tex(r"f(x) = 1 + x^{2} - \frac{y^{2}}{2}")
+            .set_color(RED)
+            .to_edge(UL)
+        )
+
+        self.add(surface)
+        self.add_fixed_in_frame_mobjects(label)
+
+    def construct(self):
+        pass
+
+  </script>
+</wanim-scene>
+
+
+<p>usually in multivariable function the trick is think of one dimention at time for example how does <code>z</code> changes as i move in x and keep <code>y</code> constant
+that&rsquo;s it but it&rsquo;s not helpful when it comes to min/max question does it, well let&rsquo;s think of what we&rsquo;ve established, before we noticed that the function
+is min or max when slop is zero i.e horizontal</p>
+<wanim-scene quality="-qm">
+  <script type="text/x-python">
+
+
+from manim import *
+
+
+class MyThreedAxes(ThreeDAxes):
+    def __init__(
+        self,
+        activeScene,
+        x_range=(-6.0, 6.0, 1.0),
+        y_range=(-5.0, 5.0, 1.0),
+        z_range=(-4.0, 4.0, 1.0),
+        z_axis_config=None,
+        z_normal=DOWN,
+        depth=None,
+        x_custom=False,
+        x_ticks_handler=lambda x: Tex(str(x)),
+        y_custom=False,
+        y_ticks_handler=lambda x: Tex(str(x)),
+        z_custom=False,
+        z_ticks_handler=lambda x: Tex(str(x)),
+        **kwargs
+    ):
+        super().__init__(
+            x_range=x_range,
+            y_range=y_range,
+            z_range=z_range,
+            z_axis_config=z_axis_config,
+            z_normal=z_normal,
+            depth=depth,
+            **kwargs,
+        )
+
+        self.scene = activeScene
+
+        def attach_custom_tick_values(
+            handler,
+            xyz_range,
+            to_axes_point
+        ):
+            ticks_vg = VGroup()
+
+            steps_in_negative = int(xyz_range[0] / xyz_range[2])
+            steps_in_positive = int(xyz_range[1] / xyz_range[2])
+
+            start = steps_in_negative if steps_in_negative < 0 else 0
+            end = steps_in_positive
+
+            pos_value = xyz_range[0]
+
+            for tick_value in range(start, end + 1):
+                ticks_vg.add(
+                    handler(tick_value)
+                    .scale(0.4)
+                    .move_to(to_axes_point(pos_value))
+                )
+                pos_value += xyz_range[2]
+
+            return ticks_vg
+
+        if x_custom:
+            self.x_ticks = attach_custom_tick_values(
+                x_ticks_handler,
+                x_range,
+                lambda value: self.c2p(value, -0.35, 0)
+            )
+            self.add(self.x_ticks)
+
+        if y_custom:
+            self.y_ticks = attach_custom_tick_values(
+                y_ticks_handler,
+                y_range,
+                lambda value: self.c2p(-0.35, value, 0)
+            )
+            self.add(self.y_ticks)
+
+        if z_custom:
+            self.z_ticks = attach_custom_tick_values(
+                z_ticks_handler,
+                z_range,
+                lambda value: self.c2p(0, -0.35, value)
+            )
+            self.add(self.z_ticks)
+
+        # Coordinate planes
+
+        self.xy_plane = Surface(
+            lambda u, v: self.c2p(u, v, 0),
+            u_range=x_range[:2],
+            v_range=y_range[:2],
+            resolution=(32, 32),
+            fill_opacity=0.3,
+            checkerboard_colors=False,
+        ).set_color_by_gradient(RED, GREEN)
+
+        self.yz_plane = Surface(
+            lambda u, v: self.c2p(0, u, v),
+            u_range=y_range[:2],
+            v_range=z_range[:2],
+            resolution=(32, 32),
+            fill_opacity=0.3,
+            checkerboard_colors=False,
+        ).set_color_by_gradient(GREEN, BLUE)
+
+        self.zx_plane = Surface(
+            lambda u, v: self.c2p(u, 0, v),
+            u_range=x_range[:2],
+            v_range=z_range[:2],
+            resolution=(32, 32),
+            fill_opacity=0.3,
+            checkerboard_colors=False,
+        ).set_color_by_gradient(BLUE, RED)
+
+        self.xy_plane_active = False
+        self.yz_plane_active = False
+        self.zx_plane_active = False
+
+        self.toggle_xy_plane()
+        self.toggle_yz_plane()
+        self.toggle_zx_plane()
+
+    def toggle_xy_plane(self):
+        if self.xy_plane_active:
+            self.scene.remove(self.xy_plane)
+        else:
+            self.scene.add(self.xy_plane)
+
+        self.xy_plane_active = not self.xy_plane_active
+
+    def toggle_yz_plane(self):
+        if self.yz_plane_active:
+            self.scene.remove(self.yz_plane)
+        else:
+            self.scene.add(self.yz_plane)
+
+        self.yz_plane_active = not self.yz_plane_active
+
+    def toggle_zx_plane(self):
+        if self.zx_plane_active:
+            self.scene.remove(self.zx_plane)
+        else:
+            self.scene.add(self.zx_plane)
+
+        self.zx_plane_active = not self.zx_plane_active
+
+    def toggle_planes(self):
+        self.toggle_xy_plane()
+        self.toggle_yz_plane()
+        self.toggle_zx_plane()
+
+    def render_contour(
+        self,
+        x_range,
+        y_range,
+        level,
+        eq,
+        step=0.1,
+        color=YELLOW
+    ):
+        segs = get_contour_lines(
+            x_range,
+            y_range,
+            step,
+            level,
+            eq
+        )
+
+        shape = VGroup()
+
+        for s in segs:
+            start, end = s
+
+            shape.add(
+                Line(
+                    start=self.c2p(*start, level),
+                    end=self.c2p(*end, level),
+                    color=color,
+                )
+            )
+
+        return shape
+
+
+
+
+import numpy as np
+from manim import *
+
+
+class MyThreedAxes(ThreeDAxes):
+    def __init__(
+        self,
+        activeScene,
+        x_range=(-6.0, 6.0, 1.0),
+        y_range=(-5.0, 5.0, 1.0),
+        z_range=(-4.0, 4.0, 1.0),
+        z_axis_config=None,
+        z_normal=DOWN,
+        depth=None,
+        x_custom=False,
+        x_ticks_handler=lambda x: Tex(str(x)),
+        y_custom=False,
+        y_ticks_handler=lambda x: Tex(str(x)),
+        z_custom=False,
+        z_ticks_handler=lambda x: Tex(str(x)),
+        **kwargs
+    ):
+        super().__init__(
+            x_range=x_range,
+            y_range=y_range,
+            z_range=z_range,
+            z_axis_config=z_axis_config,
+            z_normal=z_normal,
+            depth=depth,
+            **kwargs,
+        )
+
+        self.scene = activeScene
+
+        def attach_custom_tick_values(
+            handler,
+            xyz_range,
+            to_axes_point
+        ):
+            ticks_vg = VGroup()
+
+            steps_in_negative = int(xyz_range[0] / xyz_range[2])
+            steps_in_positive = int(xyz_range[1] / xyz_range[2])
+
+            start = steps_in_negative if steps_in_negative < 0 else 0
+            end = steps_in_positive
+
+            pos_value = xyz_range[0]
+
+            for tick_value in range(start, end + 1):
+                ticks_vg.add(
+                    handler(tick_value)
+                    .scale(0.4)
+                    .move_to(to_axes_point(pos_value))
+                )
+                pos_value += xyz_range[2]
+
+            return ticks_vg
+
+        if x_custom:
+            self.x_ticks = attach_custom_tick_values(
+                x_ticks_handler,
+                x_range,
+                lambda value: self.c2p(value, -0.35, 0)
+            )
+            self.add(self.x_ticks)
+
+        if y_custom:
+            self.y_ticks = attach_custom_tick_values(
+                y_ticks_handler,
+                y_range,
+                lambda value: self.c2p(-0.35, value, 0)
+            )
+            self.add(self.y_ticks)
+
+        if z_custom:
+            self.z_ticks = attach_custom_tick_values(
+                z_ticks_handler,
+                z_range,
+                lambda value: self.c2p(0, -0.35, value)
+            )
+            self.add(self.z_ticks)
+
+        # Coordinate planes
+
+        self.xy_plane = Surface(
+            lambda u, v: self.c2p(u, v, 0),
+            u_range=x_range[:2],
+            v_range=y_range[:2],
+            resolution=(32, 32),
+            checkerboard_colors=False,
+            fill_opacity=0.3,
+            stroke_width=0,
+        ).set_color_by_gradient(RED, GREEN)
+
+        self.yz_plane = Surface(
+            lambda u, v: self.c2p(0, u, v),
+            u_range=y_range[:2],
+            v_range=z_range[:2],
+            resolution=(32, 32),
+            checkerboard_colors=False,
+            fill_opacity=0.3,
+            stroke_width=0,
+        ).set_color_by_gradient(GREEN, BLUE)
+
+        self.zx_plane = Surface(
+            lambda u, v: self.c2p(u, 0, v),
+            u_range=x_range[:2],
+            v_range=z_range[:2],
+            resolution=(32, 32),
+            checkerboard_colors=False,
+            fill_opacity=0.3,
+            stroke_width=0,
+        ).set_color_by_gradient(BLUE, RED)
+
+        self.xy_plane_active = False
+        self.yz_plane_active = False
+        self.zx_plane_active = False
+
+        self.toggle_xy_plane()
+        self.toggle_yz_plane()
+        self.toggle_zx_plane()
+
+    # ManimGL-compatible parametric surface wrapper
+
+    def get_parametric_surface(
+        self,
+        func,
+        color=BLUE_E,
+        opacity=0.9,
+        **kwargs
+    ):
+        return Surface(
+            lambda u, v: self.c2p(*func(u, v)),
+            fill_color=color,
+            checkerboard_colors=False,
+            fill_opacity=opacity,
+            **kwargs
+        )
+
+    # ManimGL-compatible parametric curve wrapper
+
+    def get_parametric_curve(
+        self,
+        func,
+        t_range=(0, 1),
+        color=YELLOW,
+        **kwargs
+    ):
+        return ParametricFunction(
+            lambda t: self.c2p(*func(t)),
+            t_range=t_range,
+            color=color,
+            **kwargs
+        )
+
+    def toggle_xy_plane(self):
+        if self.xy_plane_active:
+            self.scene.remove(self.xy_plane)
+        else:
+            self.scene.add(self.xy_plane)
+
+        self.xy_plane_active = not self.xy_plane_active
+
+    def toggle_yz_plane(self):
+        if self.yz_plane_active:
+            self.scene.remove(self.yz_plane)
+        else:
+            self.scene.add(self.yz_plane)
+
+        self.yz_plane_active = not self.yz_plane_active
+
+    def toggle_zx_plane(self):
+        if self.zx_plane_active:
+            self.scene.remove(self.zx_plane)
+        else:
+            self.scene.add(self.zx_plane)
+
+        self.zx_plane_active = not self.zx_plane_active
+
+    def toggle_planes(self):
+        self.toggle_xy_plane()
+        self.toggle_yz_plane()
+        self.toggle_zx_plane()
+
+    def render_contour(
+        self,
+        x_range,
+        y_range,
+        level,
+        eq,
+        step=0.1,
+        color=YELLOW
+    ):
+        segs = get_contour_lines(
+            x_range,
+            y_range,
+            step,
+            level,
+            eq
+        )
+
+        shape = VGroup()
+
+        for start, end in segs:
+            shape.add(
+                Line(
+                    start=self.c2p(*start, level),
+                    end=self.c2p(*end, level),
+                    color=color,
+                )
+            )
+
+        return shape
+
+class MinMax(InteractiveThreeDScene):
+
+    def blueprint(self):
+
+        self.set_camera_orientation(
+            phi=65 * DEGREES,
+            theta=-45 * DEGREES,
+            gamma=0,
+        )
+
+        axes = MyThreedAxes(
+            activeScene=self,
+            x_custom=True,
+            y_custom=True,
+            z_custom=True,
+            x_axis_config={
+                "color": RED,
+                "include_tip": True,
+            },
+            y_axis_config={
+                "color": GREEN,
+                "include_tip": True,
+            },
+            z_axis_config={
+                "color": BLUE,
+                "include_tip": True,
+            },
+        )
+
+        axes.toggle_planes()
+        self.add(axes)
+
+        # Original function
+
+        def eq(x, y):
+            return (x**3) / 10 - 2*x + x*(y**2) / 4
+
+        # Partial derivatives
+
+        def px_eq(x, y):
+            return (3/10)*(x**2) - 2 + (y**2)/4
+
+        def py_eq(x, y):
+            return (x*y)/2
+
+        # Surface
+
+        toggle_surface = Switch(False)
+
+        surface = axes.get_parametric_surface(
+            lambda x, y: [x, y, eq(x, y)],
+            u_range=(-5, 5),
+            v_range=(-2, 2),
+            color=RED_E,
+            opacity=0.15,
+            resolution=(48, 32),
+            stroke_width=0,
+        )
+
+        surface.add_reaction(
+            lambda m: m.set_opacity(0.5)
+            if toggle_surface.get_value()
+            else m.set_opacity(0.1)
+        )
+
+        self.add(surface)
+
+        # Cross-section curves
+
+        def get_zx_curve(y, color=YELLOW):
+            return axes.get_parametric_curve(
+                lambda x: [x, y, eq(x, y)],
+                t_range=(-5, 5, 0.05),
+                color=color,
+                stroke_opacity=0.5,
+            )
+
+        def get_yz_curve(x, color=YELLOW):
+            return axes.get_parametric_curve(
+                lambda y: [x, y, eq(x, y)],
+                t_range=(-2, 2, 0.05),
+                color=color,
+                stroke_opacity=0.3,
+            )
+
+        zx_lines = [
+            get_zx_curve(y * 0.25)
+            for y in range(-6, 7)
+        ]
+
+        yz_lines = [
+            get_yz_curve(x * 0.25, color=PURPLE)
+            for x in range(-20, 21)
+        ]
+
+        lines = VGroup(*zx_lines, *yz_lines)
+
+        lines.add_reaction(
+            lambda m: m.set_stroke(opacity=0.5)
+            if toggle_surface.get_value()
+            else m.set_stroke(opacity=0.1)
+        )
+
+        self.add(lines)
+
+        # Sliders
+
+        x_slider = Slider(
+            start=[-4.5, -3.2, 0],
+            end=[-0.5, -3.2, 0],
+            value_range=(-5, 5),
+            init_value=-2,
+            color=YELLOW,
+        )
+
+        y_slider = Slider(
+            start=[1, -3.2, 0],
+            end=[5, -3.2, 0],
+            value_range=(-2, 2),
+            init_value=-1.5,
+            color=PURPLE,
+        )
+
+        x_label = MathTex("x", color=YELLOW).scale(0.8)
+        y_label = MathTex("y", color=PURPLE).scale(0.8)
+
+        x_label.next_to(x_slider, LEFT, buff=0.2)
+        y_label.next_to(y_slider, LEFT, buff=0.2)
+
+        self.add_fixed_in_frame_mobjects(
+            x_slider,
+            y_slider,
+            x_label,
+            y_label,
+        )
+
+        # Tangent lines
+
+        dx = 0.25
+        dy = 0.25
+
+        x0 = x_slider.get_value()
+        y0 = y_slider.get_value()
+        z0 = eq(x0, y0)
+
+        px_slope = Line(
+            start=axes.c2p(
+                x0 - dx,
+                y0,
+                z0 - dx * px_eq(x0, y0),
+            ),
+            end=axes.c2p(
+                x0 + dx,
+                y0,
+                z0 + dx * px_eq(x0, y0),
+            ),
+            color=YELLOW,
+        )
+
+        py_slope = Line(
+            start=axes.c2p(
+                x0,
+                y0 - dy,
+                z0 - dy * py_eq(x0, y0),
+            ),
+            end=axes.c2p(
+                x0,
+                y0 + dy,
+                z0 + dy * py_eq(x0, y0),
+            ),
+            color=PURPLE,
+        )
+
+        self.add(px_slope, py_slope)
+
+        def update_px(m):
+            x = x_slider.get_value()
+            y = y_slider.get_value()
+            z = eq(x, y)
+            slope = px_eq(x, y)
+
+            m.put_start_and_end_on(
+                axes.c2p(x - dx, y, z - dx * slope),
+                axes.c2p(x + dx, y, z + dx * slope),
+            )
+
+        def update_py(m):
+            x = x_slider.get_value()
+            y = y_slider.get_value()
+            z = eq(x, y)
+            slope = py_eq(x, y)
+
+            m.put_start_and_end_on(
+                axes.c2p(x, y - dy, z - dy * slope),
+                axes.c2p(x, y + dy, z + dy * slope),
+            )
+
+        px_slope.add_reaction(update_px)
+        py_slope.add_reaction(update_py)
+
+        # Partial derivative equations
+
+        px_formula = MathTex(
+            r"\frac{\partial f}{\partial x}",
+            "=",
+            r"\frac{3x^2}{10}-2+\frac{y^2}{4}",
+            color=YELLOW,
+        )
+
+        py_formula = MathTex(
+            r"\frac{\partial f}{\partial y}",
+            "=",
+            r"\frac{xy}{2}",
+            color=PURPLE,
+        )
+
+        formulas = VGroup(
+            px_formula,
+            py_formula,
+            toggle_surface,
+        ).arrange(
+            DOWN,
+            aligned_edge=LEFT,
+            buff=0.25,
+        ).scale(0.65)
+
+        formulas.to_corner(UL, buff=0.3)
+
+        self.add_fixed_in_frame_mobjects(formulas)
+
+        # Standalone derivative values
+
+        px_value = DecimalNumber(
+            px_eq(x0, y0),
+            num_decimal_places=3,
+            color=YELLOW,
+        ).scale(0.8)
+
+        py_value = DecimalNumber(
+            py_eq(x0, y0),
+            num_decimal_places=3,
+            color=PURPLE,
+        ).scale(0.8)
+
+        px_value.to_corner(UR, buff=0.5)
+        py_value.next_to(
+            px_value,
+            DOWN,
+            aligned_edge=RIGHT,
+            buff=0.3,
+        )
+
+        px_value.add_reaction(
+            lambda m: m.set_value(
+                px_eq(
+                    x_slider.get_value(),
+                    y_slider.get_value(),
+                )
+            )
+        )
+
+        py_value.add_reaction(
+            lambda m: m.set_value(
+                py_eq(
+                    x_slider.get_value(),
+                    y_slider.get_value(),
+                )
+            )
+        )
+
+        self.add_fixed_in_frame_mobjects(
+            px_value,
+            py_value,
+        )
+
+    def construct(self):
+        pass
+		
+		
+
+class MinMax_2(InteractiveThreeDScene):
+
+    def blueprint(self):
+
+        self.set_camera_orientation(
+            phi=65 * DEGREES,
+            theta=-45 * DEGREES,
+            gamma=0,
+        )
+
+        axes = MyThreedAxes(
+            activeScene=self,
+            x_custom=True,
+            y_custom=True,
+            z_custom=True,
+            x_axis_config={
+                "color": RED,
+                "include_tip": True,
+            },
+            y_axis_config={
+                "color": GREEN,
+                "include_tip": True,
+            },
+            z_axis_config={
+                "color": BLUE,
+                "include_tip": True,
+            },
+        )
+
+        axes.toggle_planes()
+        self.add(axes)
+
+        # Original function
+
+        def eq(x, y):
+            return x**2 / 4 - y**2 / 8
+
+        # Partial derivatives
+
+        def px_eq(x, y):
+            return x / 2
+
+        def py_eq(x, y):
+            return -y / 4
+
+        # Surface
+
+        toggle_surface = Switch(False)
+
+        surface = axes.get_parametric_surface(
+            lambda x, y: [x, y, eq(x, y)],
+            u_range=(-5, 5),
+            v_range=(-5, 5),
+            color=GREEN_E,
+            opacity=0.15,
+            resolution=(48, 48),
+            stroke_width=0,
+        )
+
+        surface.add_reaction(
+            lambda m: m.set_opacity(0.5)
+            if toggle_surface.get_value()
+            else m.set_opacity(0.1)
+        )
+
+        self.add(surface)
+
+        # Cross-section curves
+
+        def get_zx_curve(y, color=YELLOW):
+            return axes.get_parametric_curve(
+                lambda x: [x, y, eq(x, y)],
+                t_range=(-5, 5, 0.05),
+                color=color,
+                stroke_opacity=0.5,
+            )
+
+        def get_yz_curve(x, color=YELLOW):
+            return axes.get_parametric_curve(
+                lambda y: [x, y, eq(x, y)],
+                t_range=(-5, 5, 0.05),
+                color=color,
+                stroke_opacity=0.3,
+            )
+
+        zx_lines = [
+            get_zx_curve(y * 0.5)
+            for y in range(-10, 11)
+        ]
+
+        yz_lines = [
+            get_yz_curve(x * 0.5, color=PURPLE)
+            for x in range(-10, 11)
+        ]
+
+        lines = VGroup(*zx_lines, *yz_lines)
+
+        lines.add_reaction(
+            lambda m: m.set_stroke(opacity=0.5)
+            if toggle_surface.get_value()
+            else m.set_stroke(opacity=0.1)
+        )
+
+        self.add(lines)
+
+        # Sliders
+
+        x_slider = Slider(
+            start=[-4.5, -3.2, 0],
+            end=[-0.5, -3.2, 0],
+            value_range=(-5, 5),
+            init_value=0,
+            color=YELLOW,
+        )
+
+        y_slider = Slider(
+            start=[1, -3.2, 0],
+            end=[5, -3.2, 0],
+            value_range=(-5, 5),
+            init_value=0,
+            color=PURPLE,
+        )
+
+        x_label = MathTex("x", color=YELLOW).scale(0.8)
+        y_label = MathTex("y", color=PURPLE).scale(0.8)
+
+        x_label.next_to(x_slider, LEFT, buff=0.2)
+        y_label.next_to(y_slider, LEFT, buff=0.2)
+
+        self.add_fixed_in_frame_mobjects(
+            x_slider,
+            y_slider,
+            x_label,
+            y_label,
+        )
+
+        # Tangent lines
+
+        dx = 0.25
+        dy = 0.25
+
+        x0 = x_slider.get_value()
+        y0 = y_slider.get_value()
+        z0 = eq(x0, y0)
+
+        px_slope = Line(
+            start=axes.c2p(
+                x0 - dx,
+                y0,
+                z0 - dx * px_eq(x0, y0),
+            ),
+            end=axes.c2p(
+                x0 + dx,
+                y0,
+                z0 + dx * px_eq(x0, y0),
+            ),
+            color=YELLOW,
+        )
+
+        py_slope = Line(
+            start=axes.c2p(
+                x0,
+                y0 - dy,
+                z0 - dy * py_eq(x0, y0),
+            ),
+            end=axes.c2p(
+                x0,
+                y0 + dy,
+                z0 + dy * py_eq(x0, y0),
+            ),
+            color=PURPLE,
+        )
+
+        self.add(px_slope, py_slope)
+
+        def update_px(m):
+            x = x_slider.get_value()
+            y = y_slider.get_value()
+            z = eq(x, y)
+            slope = px_eq(x, y)
+
+            m.put_start_and_end_on(
+                axes.c2p(x - dx, y, z - dx * slope),
+                axes.c2p(x + dx, y, z + dx * slope),
+            )
+
+        def update_py(m):
+            x = x_slider.get_value()
+            y = y_slider.get_value()
+            z = eq(x, y)
+            slope = py_eq(x, y)
+
+            m.put_start_and_end_on(
+                axes.c2p(x, y - dy, z - dy * slope),
+                axes.c2p(x, y + dy, z + dy * slope),
+            )
+
+        px_slope.add_reaction(update_px)
+        py_slope.add_reaction(update_py)
+
+        # Partial derivative equations
+
+        px_formula = MathTex(
+            r"\frac{\partial f}{\partial x}",
+            "=",
+            r"\frac{x}{2}",
+            color=YELLOW,
+        )
+
+        py_formula = MathTex(
+            r"\frac{\partial f}{\partial y}",
+            "=",
+            r"-\frac{y}{4}",
+            color=PURPLE,
+        )
+
+        formulas = VGroup(
+            px_formula,
+            py_formula,
+            toggle_surface,
+        ).arrange(
+            DOWN,
+            aligned_edge=LEFT,
+            buff=0.25,
+        ).scale(0.65)
+
+        formulas.to_corner(UL, buff=0.3)
+
+        self.add_fixed_in_frame_mobjects(formulas)
+
+        # Standalone derivative values
+
+        px_value = DecimalNumber(
+            px_eq(x0, y0),
+            num_decimal_places=3,
+            color=YELLOW,
+        ).scale(0.8)
+
+        py_value = DecimalNumber(
+            py_eq(x0, y0),
+            num_decimal_places=3,
+            color=PURPLE,
+        ).scale(0.8)
+
+        px_value.to_corner(UR, buff=0.5)
+
+        py_value.next_to(
+            px_value,
+            DOWN,
+            aligned_edge=RIGHT,
+            buff=0.3,
+        )
+
+        px_value.add_reaction(
+            lambda m: m.set_value(
+                px_eq(
+                    x_slider.get_value(),
+                    y_slider.get_value(),
+                )
+            )
+        )
+
+        py_value.add_reaction(
+            lambda m: m.set_value(
+                py_eq(
+                    x_slider.get_value(),
+                    y_slider.get_value(),
+                )
+            )
+        )
+
+        self.add_fixed_in_frame_mobjects(
+            px_value,
+            py_value,
+        )
+
+    def construct(self):
+        pass
+
+
+
+  </script>
+</wanim-scene>
+
+
+<p>use the sliders and your mouse to find a good viewing angle, and play with the scene for a bit, btw navigate to second surface using down-left arrow,
+notice something? a minimum or maximum can only happen at a point where both $\frac{\partial f}{\partial x} = 0$ and $\frac{\partial f}{\partial y} = 0$,
+but here&rsquo;s the intersting part as you can see in the second surface(green) <strong>this condition is not sufficient</strong>, up to this point it should be obvious
+to you why it makes sense that we need $\frac{\partial f}{\partial x} = 0$ and $\frac{\partial f}{\partial y} = 0$, because anyone of them is not
+zero it means it&rsquo;s still going up or down, does not matter, because if <strong>up</strong> it means it can not be a max, if <strong>down</strong> it means can not be a min, and i could
+just move in opposite direction to go where i want</p>
+<p>both partial derivatives are zero, and yet this point is neither a minumum or maximum, WHY??
+so in our example(green surface) moving along x-axis would increase the function so it can not be <strong>MAX</strong>,
+in the same point if we move along y-axis it would decrease so it can not be <strong>MIN</strong>,
+as you can see it can not be MIN or MAX. and notice something here: compared to single-variable functions, where we were asking
+whether a critical point is minimum or maximum, we now have another possibility: <strong>neither</strong> this is called <em>saddle</em> point BTW</p>
+<p>but maybe, just maybe, we can go a little further
+we already know that both partial derivatives are zero, but that alone doesn&rsquo;t tell us whether we&rsquo;re at a minimum, maximum, or saddle point
+so let&rsquo;s look at something else: the second partial derivatives</p>
+<p>remember what we learned in single-variable functions if: $\dot{f}=0$ and $\ddot{f}&gt;0$, we have minimum why? because the slope is increasing, i.e $\dot{f}&gt;0$
+which in turn mean that the function $f$ will start to increase i.e it was min, we can use the same idea here, but now
+we have two directions to investigate, let&rsquo;s look at the green surface again</p>
+<p>$$
+\frac{\partial^2 f}{\partial x^2}&gt;0
+\qquad\text{and}\qquad
+\frac{\partial^2 f}{\partial y^2}&lt;0
+$$</p>
+<p>remember, both first partials derivatives are zero at our crictical point</p>
+<p>now, the positive second partial derivative tells us that the slope along the x-direction is increasing, since the slope
+was zero at our critical point, moving away from it along the x-axis will increase the function&rsquo;s value,</p>
+<p>on the other hand, the negative second partial derivative tells us that the slope along the y-direction is decreasing,
+since the slope was was also zero there, moving away from the critical point along the y-axis will decrease the function&rsquo;s value</p>
+<p>well, by now it should be clear why this point is neither a minimum or maximum</p>
+<p>if we move along the x-axis, the function increases, so this point cannot be a maximum</p>
+<p>if we move along the y-axis, the function decreases, so this point cannot be a minimum</p>
+<p>and there we have it! we&rsquo;ve found a way to use second derivatives to understand why this critical point is neither a minimum nor a maximum.</p>
+<hr>
+<p>this is progress not the one you might be hoping for but progress nevertheless, okay we could use
+second partial derivative to rule out min or max, now let&rsquo;s talk about the other one (red surface)
+we can see something there that the max happen when</p>
+<p>$$
+\frac{\partial^2 f}{\partial x^2}&lt;0
+\qquad\text{and}\qquad
+\frac{\partial^2 f}{\partial y^2}&lt;0
+$$</p>
+<p>and min happen when</p>
+<p>$$
+\frac{\partial^2 f}{\partial x^2}&gt;0
+\qquad\text{and}\qquad
+\frac{\partial^2 f}{\partial y^2}&gt;0
+$$</p>
+<p>okay??? is it that easy?? okay let&rsquo;s <em>assume</em> so and ask our selves why would that be</p>
+<p>well $\frac{\partial^2 f}{\partial x^2}$ and $\frac{\partial^2 f}{\partial y^2}$ having the
+same <strong>sign</strong> it means that if we move in x-direction or y-direction we are curving in the same
+way (not like before one <strong>up</strong> one <strong>down</strong>) either <strong>up</strong> i.e min or <strong>down</strong> i.e max, you might start to get
+feeling something is coming notice something we are only talking about x-direction and y-direction
+yeah it might be true that both agree on the way surface curves, which means yeah moving along x-axis
+we will go up and moving in y-axis we will move up so it must be min, well obviously not because there&rsquo;s
+directions in between those condtions can be true and yet in another dirction in between disgrees with them</p>
+<wanim-scene quality="-qm">
+  <script type="text/x-python">
+
+
+from manim import *
+import numpy as np
+
+
+class MinMax6(Scene):
+    def construct(self):
+        axes = Axes(
+            x_axis_config={
+                "color": RED,
+                "include_ticks": False,
+                "include_tip": True,
+            },
+            y_axis_config={
+                "color": GREEN,
+                "include_ticks": False,
+                "include_tip": True,
+            },
+        )
+
+        r = 3
+        angle = ValueTracker(0)
+
+        vec = always_redraw(
+            lambda: Line(
+                start=axes.c2p(0, 0),
+                end=axes.c2p(
+                    r * np.cos(angle.get_value()),
+                    r * np.sin(angle.get_value()),
+                ),
+                color=YELLOW,
+            )
+        )
+
+        self.add(axes, vec)
+        while True:
+            self.play(
+                angle.animate.set_value(angle.get_value() + 2 * PI),
+                run_time=4,
+                rate_func=linear,
+            )
+
+
+  </script>
+</wanim-scene>
+
+
+<p>for example $\frac{\partial^2 f}{\partial x^2} &gt; 0$  and $\frac{\partial^2 f}{\partial y^2} &gt; 0$
+and yet in some other direction (hint mixed partials) says hey we are going down, okay play with next graph
+btw values on the right represent second partial derivatives $\frac{\partial^2 f}{\partial x^2}$, $\frac{\partial^2 f}{\partial y^2}$
+and blue one along the blue curve, don&rsquo;t worry about calcultion it&rsquo;s irrelevant for the story</p>
+<wanim-scene quality="-qm">
+  <script type="text/x-python">
+
+
+import numpy as np
+from manim import *
+
+
+class MyThreedAxes(ThreeDAxes):
+    def __init__(
+        self,
+        activeScene,
+        x_range=(-6.0, 6.0, 1.0),
+        y_range=(-5.0, 5.0, 1.0),
+        z_range=(-4.0, 4.0, 1.0),
+        z_axis_config=None,
+        z_normal=DOWN,
+        depth=None,
+        x_custom=False,
+        x_ticks_handler=lambda x: Tex(str(x)),
+        y_custom=False,
+        y_ticks_handler=lambda x: Tex(str(x)),
+        z_custom=False,
+        z_ticks_handler=lambda x: Tex(str(x)),
+        **kwargs
+    ):
+        super().__init__(
+            x_range=x_range,
+            y_range=y_range,
+            z_range=z_range,
+            z_axis_config=z_axis_config,
+            z_normal=z_normal,
+            depth=depth,
+            **kwargs,
+        )
+
+        self.scene = activeScene
+
+        def attach_custom_tick_values(
+            handler,
+            xyz_range,
+            to_axes_point
+        ):
+            ticks_vg = VGroup()
+
+            steps_in_negative = int(xyz_range[0] / xyz_range[2])
+            steps_in_positive = int(xyz_range[1] / xyz_range[2])
+
+            start = steps_in_negative if steps_in_negative < 0 else 0
+            end = steps_in_positive
+
+            pos_value = xyz_range[0]
+
+            for tick_value in range(start, end + 1):
+                ticks_vg.add(
+                    handler(tick_value)
+                    .scale(0.4)
+                    .move_to(to_axes_point(pos_value))
+                )
+                pos_value += xyz_range[2]
+
+            return ticks_vg
+
+        if x_custom:
+            self.x_ticks = attach_custom_tick_values(
+                x_ticks_handler,
+                x_range,
+                lambda value: self.c2p(value, -0.35, 0)
+            )
+            self.add(self.x_ticks)
+
+        if y_custom:
+            self.y_ticks = attach_custom_tick_values(
+                y_ticks_handler,
+                y_range,
+                lambda value: self.c2p(-0.35, value, 0)
+            )
+            self.add(self.y_ticks)
+
+        if z_custom:
+            self.z_ticks = attach_custom_tick_values(
+                z_ticks_handler,
+                z_range,
+                lambda value: self.c2p(0, -0.35, value)
+            )
+            self.add(self.z_ticks)
+
+        # Coordinate planes
+
+        self.xy_plane = Surface(
+            lambda u, v: self.c2p(u, v, 0),
+            u_range=x_range[:2],
+            v_range=y_range[:2],
+            resolution=(32, 32),
+            checkerboard_colors=False,
+            fill_opacity=0.3,
+            stroke_width=0,
+        ).set_color_by_gradient(RED, GREEN)
+
+        self.yz_plane = Surface(
+            lambda u, v: self.c2p(0, u, v),
+            u_range=y_range[:2],
+            v_range=z_range[:2],
+            resolution=(32, 32),
+            checkerboard_colors=False,
+            fill_opacity=0.3,
+            stroke_width=0,
+        ).set_color_by_gradient(GREEN, BLUE)
+
+        self.zx_plane = Surface(
+            lambda u, v: self.c2p(u, 0, v),
+            u_range=x_range[:2],
+            v_range=z_range[:2],
+            resolution=(32, 32),
+            checkerboard_colors=False,
+            fill_opacity=0.3,
+            stroke_width=0,
+        ).set_color_by_gradient(BLUE, RED)
+
+        self.xy_plane_active = False
+        self.yz_plane_active = False
+        self.zx_plane_active = False
+
+        self.toggle_xy_plane()
+        self.toggle_yz_plane()
+        self.toggle_zx_plane()
+
+    # ManimGL-compatible parametric surface wrapper
+
+    def get_parametric_surface(
+        self,
+        func,
+        color=BLUE_E,
+        opacity=0.9,
+        **kwargs
+    ):
+        return Surface(
+            lambda u, v: self.c2p(*func(u, v)),
+            fill_color=color,
+            checkerboard_colors=False,
+            fill_opacity=opacity,
+            **kwargs
+        )
+
+    # ManimGL-compatible parametric curve wrapper
+
+    def get_parametric_curve(
+        self,
+        func,
+        t_range=(0, 1),
+        color=YELLOW,
+        **kwargs
+    ):
+        return ParametricFunction(
+            lambda t: self.c2p(*func(t)),
+            t_range=t_range,
+            color=color,
+            **kwargs
+        )
+
+    def toggle_xy_plane(self):
+        if self.xy_plane_active:
+            self.scene.remove(self.xy_plane)
+        else:
+            self.scene.add(self.xy_plane)
+
+        self.xy_plane_active = not self.xy_plane_active
+
+    def toggle_yz_plane(self):
+        if self.yz_plane_active:
+            self.scene.remove(self.yz_plane)
+        else:
+            self.scene.add(self.yz_plane)
+
+        self.yz_plane_active = not self.yz_plane_active
+
+    def toggle_zx_plane(self):
+        if self.zx_plane_active:
+            self.scene.remove(self.zx_plane)
+        else:
+            self.scene.add(self.zx_plane)
+
+        self.zx_plane_active = not self.zx_plane_active
+
+    def toggle_planes(self):
+        self.toggle_xy_plane()
+        self.toggle_yz_plane()
+        self.toggle_zx_plane()
+
+    def render_contour(
+        self,
+        x_range,
+        y_range,
+        level,
+        eq,
+        step=0.1,
+        color=YELLOW
+    ):
+        segs = get_contour_lines(
+            x_range,
+            y_range,
+            step,
+            level,
+            eq
+        )
+
+        shape = VGroup()
+
+        for start, end in segs:
+            shape.add(
+                Line(
+                    start=self.c2p(*start, level),
+                    end=self.c2p(*end, level),
+                    color=color,
+                )
+            )
+
+        return shape
+		
+		
+
+class MinMax(InteractiveThreeDScene):
+
+    def blueprint(self):
+
+        self.set_camera_orientation(
+            phi=65 * DEGREES,
+            theta=-45 * DEGREES,
+            gamma=0,
+        )
+
+        axes = MyThreedAxes(
+            activeScene=self,
+            x_custom=True,
+            y_custom=True,
+            z_custom=True,
+            z_range=(-60, 140, 20),
+            x_axis_config={
+                "color": RED,
+                "include_tip": True,
+            },
+            y_axis_config={
+                "color": GREEN,
+                "include_tip": True,
+            },
+            z_axis_config={
+                "unit_size": 0.04,
+                "color": BLUE,
+                "include_tip": True,
+            },
+        )
+
+        axes.toggle_planes()
+        self.add(axes)
+
+        # Original function
+
+        def eq(x, y):
+            return x**2 + 4*x*y + y**2
+
+        # First partial derivatives
+
+        def px_eq(x, y):
+            return 2*x + 4*y
+
+        def py_eq(x, y):
+            return 4*x + 2*y
+
+        # Second partial derivatives
+
+        def pxx_eq(x, y):
+            return 2
+
+        def pyy_eq(x, y):
+            return 2
+
+        # Second derivative in radial direction
+
+        def rr_eq(theta):
+            return 2 * (1 + 4*np.cos(theta)*np.sin(theta))
+
+        # Surface
+
+        surface = axes.get_parametric_surface(
+            lambda x, y: [x, y, eq(x, y)],
+            u_range=(-5, 5),
+            v_range=(-5, 5),
+            color=GREEN_E,
+            opacity=0.1,
+            resolution=(48, 48),
+            stroke_width=0,
+            stroke_opacity=0,
+        )
+
+        self.add(surface)
+
+        # Cross-section curves
+
+        def get_zx_curve(y, color=YELLOW):
+            return axes.get_parametric_curve(
+                lambda x: [x, y, eq(x, y)],
+                t_range=(-5, 5, 0.08),
+                color=color,
+                stroke_opacity=0.2,
+            )
+
+        def get_yz_curve(x, color=PURPLE):
+            return axes.get_parametric_curve(
+                lambda y: [x, y, eq(x, y)],
+                t_range=(-5, 5, 0.08),
+                color=color,
+                stroke_opacity=0.2,
+            )
+
+        zx_lines = [
+            get_zx_curve(y * 0.25)
+            for y in range(-20, 21)
+        ]
+
+        yz_lines = [
+            get_yz_curve(x * 0.25)
+            for x in range(-20, 21)
+        ]
+
+        self.add(*zx_lines, *yz_lines)
+
+        # Sliders
+
+        angle_slider = Slider(
+            start=[-4.5, -3.2, 0],
+            end=[-0.5, -3.2, 0],
+            value_range=(-PI, PI),
+            init_value=-PI / 4,
+            color=BLUE,
+        )
+
+        x_slider = Slider(
+            start=[1, -3.2, 0],
+            end=[5, -3.2, 0],
+            value_range=(-5, 5),
+            init_value=1,
+            color=RED,
+        )
+
+        y_slider = Slider(
+            start=[-4.5, -3.8, 0],
+            end=[-0.5, -3.8, 0],
+            value_range=(-5, 5),
+            init_value=1,
+            color=GREEN,
+        )
+        mid_slider = Slider(
+            start=[1, -3.8, 0],
+            end=[5, -3.8, 0],
+            value_range=(-np.sqrt(50) / 2, np.sqrt(50) / 2),
+            init_value=1,
+            color=PURPLE,
+        )
+
+        angle_label = MathTex(r"\theta", color=BLUE).scale(0.8)
+        x_label = MathTex("x", color=RED).scale(0.8)
+        y_label = MathTex("y", color=GREEN).scale(0.8)
+        mid_label = MathTex("r", color=PURPLE).scale(0.8)
+
+        angle_label.next_to(angle_slider, LEFT, buff=0.2)
+        x_label.next_to(x_slider, LEFT, buff=0.2)
+        y_label.next_to(y_slider, LEFT, buff=0.2)
+        mid_label.next_to(mid_slider, LEFT, buff=.2)
+
+        self.add_fixed_in_frame_mobjects(
+            angle_slider,
+            x_slider,
+            y_slider,
+            mid_slider,
+            angle_label,
+            x_label,
+            y_label,
+            mid_label,
+        )
+
+        # Radial cross-section
+
+        def get_radial_curve(angle):
+            return axes.get_parametric_curve(
+                lambda r: [
+                    r * np.cos(angle),
+                    r * np.sin(angle),
+                    eq(
+                        r * np.cos(angle),
+                        r * np.sin(angle),
+                    ),
+                ],
+                t_range=(-np.sqrt(50) / 2, np.sqrt(50) / 2, 0.08),
+                color=BLUE,
+            )
+
+        radial_curve = get_radial_curve(angle_slider.get_value())
+
+        def update_radial(m):
+            angle = angle_slider.get_value()
+            m.become(get_radial_curve(angle))
+
+        radial_curve.add_reaction(update_radial)
+
+        # Axis-aligned curves
+
+        xl = axes.get_parametric_curve(
+            lambda x: [x, 0, eq(x, 0)],
+            t_range=(-5, 5, 0.08),
+            color=RED,
+        )
+
+        yl = axes.get_parametric_curve(
+            lambda y: [0, y, eq(0, y)],
+            t_range=(-5, 5, 0.08),
+            color=GREEN,
+        )
+
+        self.add(radial_curve, xl, yl)
+
+        # Second derivative values
+
+        x0 = x_slider.get_value()
+        y0 = y_slider.get_value()
+
+        pxx_value = DecimalNumber(
+            pxx_eq(x0, y0),
+            num_decimal_places=3,
+            color=RED,
+        ).scale(0.8)
+
+        pyy_value = DecimalNumber(
+            pyy_eq(x0, y0),
+            num_decimal_places=3,
+            color=GREEN,
+        ).scale(0.8)
+
+        rr_value = DecimalNumber(
+            rr_eq(angle_slider.get_value()),
+            num_decimal_places=3,
+            color=BLUE,
+        ).scale(0.8)
+
+        pxx_value.to_corner(UR, buff=0.5)
+
+        pyy_value.next_to(
+            pxx_value,
+            DOWN,
+            aligned_edge=RIGHT,
+            buff=0.3,
+        )
+
+        rr_value.next_to(
+            pyy_value,
+            DOWN,
+            aligned_edge=RIGHT,
+            buff=0.3,
+        )
+
+        pxx_value.add_reaction(
+            lambda m: m.set_value(
+                pxx_eq(
+                    x_slider.get_value(),
+                    y_slider.get_value(),
+                )
+            )
+        )
+
+        pyy_value.add_reaction(
+            lambda m: m.set_value(
+                pyy_eq(
+                    x_slider.get_value(),
+                    y_slider.get_value(),
+                )
+            )
+        )
+
+        rr_value.add_reaction(
+            lambda m: m.set_value(
+                rr_eq(angle_slider.get_value())
+            )
+        )
+
+        self.add_fixed_in_frame_mobjects(
+            pxx_value,
+            pyy_value,
+            rr_value,
+        )
+
+        def update_dx(m):
+            x = x_slider.get_value()
+            m.move_to(
+                axes.c2p(x, 0, eq(x, 0))
+            )
+
+        def update_dy(m):
+            y = y_slider.get_value()
+            m.move_to(
+                axes.c2p(0, y, eq(0, y))
+            )
+        def update_dm(m):
+            x = mid_slider.get_value() * np.cos(angle_slider.get_value())
+            y = mid_slider.get_value() * np.sin(angle_slider.get_value())
+            m.move_to(
+                axes.c2p(x, y, eq(x, y))
+            )
+
+        x_point = Dot3D().set_color(RED)
+        y_point = Dot3D().set_color(GREEN)
+        mid_point = Dot3D().set_color(PURPLE)
+
+        x_point.add_reaction(update_dx)
+        y_point.add_reaction(update_dy)
+        mid_point.add_reaction(update_dm)
+
+        update_dx(x_point)
+        update_dy(y_point)
+
+        self.add(x_point, y_point, mid_point)
+
+    def construct(self):
+        pass
+
+
+  </script>
+</wanim-scene>
+
+
+<p>did you see it even though the second partials $\frac{\partial^2 f}{\partial x^2} = 2&gt;0$, $\frac{\partial^2 f}{\partial y^2} = 2 &gt; 0$ have the same
+sign it&rsquo;s obviously not <strong>min</strong> or <strong>max</strong>, since both positive you might think this has to be min (play with x,y slider you can see if you just see only those you can only go up), since first partials are zero, and both second partials
+are positive it means we move away from the critical point we are going to get heigher so we must be at minumum <strong>wrong</strong>, because follow the blue(purple slider)
+path and you can get lower, as you can see, so now what, well intuation says we don&rsquo;t want to have the same sign only x-axis and y-axis
+we want to have the same sign along any direction, something like below</p>
+<wanim-scene quality="-qm">
+  <script type="text/x-python">
+
+
+import numpy as np
+from manim import *
+
+
+class MyThreedAxes(ThreeDAxes):
+    def __init__(
+        self,
+        activeScene,
+        x_range=(-6.0, 6.0, 1.0),
+        y_range=(-5.0, 5.0, 1.0),
+        z_range=(-4.0, 4.0, 1.0),
+        z_axis_config=None,
+        z_normal=DOWN,
+        depth=None,
+        x_custom=False,
+        x_ticks_handler=lambda x: Tex(str(x)),
+        y_custom=False,
+        y_ticks_handler=lambda x: Tex(str(x)),
+        z_custom=False,
+        z_ticks_handler=lambda x: Tex(str(x)),
+        **kwargs
+    ):
+        super().__init__(
+            x_range=x_range,
+            y_range=y_range,
+            z_range=z_range,
+            z_axis_config=z_axis_config,
+            z_normal=z_normal,
+            depth=depth,
+            **kwargs,
+        )
+
+        self.scene = activeScene
+
+        def attach_custom_tick_values(
+            handler,
+            xyz_range,
+            to_axes_point
+        ):
+            ticks_vg = VGroup()
+
+            steps_in_negative = int(xyz_range[0] / xyz_range[2])
+            steps_in_positive = int(xyz_range[1] / xyz_range[2])
+
+            start = steps_in_negative if steps_in_negative < 0 else 0
+            end = steps_in_positive
+
+            pos_value = xyz_range[0]
+
+            for tick_value in range(start, end + 1):
+                ticks_vg.add(
+                    handler(tick_value)
+                    .scale(0.4)
+                    .move_to(to_axes_point(pos_value))
+                )
+                pos_value += xyz_range[2]
+
+            return ticks_vg
+
+        if x_custom:
+            self.x_ticks = attach_custom_tick_values(
+                x_ticks_handler,
+                x_range,
+                lambda value: self.c2p(value, -0.35, 0)
+            )
+            self.add(self.x_ticks)
+
+        if y_custom:
+            self.y_ticks = attach_custom_tick_values(
+                y_ticks_handler,
+                y_range,
+                lambda value: self.c2p(-0.35, value, 0)
+            )
+            self.add(self.y_ticks)
+
+        if z_custom:
+            self.z_ticks = attach_custom_tick_values(
+                z_ticks_handler,
+                z_range,
+                lambda value: self.c2p(0, -0.35, value)
+            )
+            self.add(self.z_ticks)
+
+        # Coordinate planes
+
+        self.xy_plane = Surface(
+            lambda u, v: self.c2p(u, v, 0),
+            u_range=x_range[:2],
+            v_range=y_range[:2],
+            resolution=(32, 32),
+            checkerboard_colors=False,
+            fill_opacity=0.3,
+            stroke_width=0,
+        ).set_color_by_gradient(RED, GREEN)
+
+        self.yz_plane = Surface(
+            lambda u, v: self.c2p(0, u, v),
+            u_range=y_range[:2],
+            v_range=z_range[:2],
+            resolution=(32, 32),
+            checkerboard_colors=False,
+            fill_opacity=0.3,
+            stroke_width=0,
+        ).set_color_by_gradient(GREEN, BLUE)
+
+        self.zx_plane = Surface(
+            lambda u, v: self.c2p(u, 0, v),
+            u_range=x_range[:2],
+            v_range=z_range[:2],
+            resolution=(32, 32),
+            checkerboard_colors=False,
+            fill_opacity=0.3,
+            stroke_width=0,
+        ).set_color_by_gradient(BLUE, RED)
+
+        self.xy_plane_active = False
+        self.yz_plane_active = False
+        self.zx_plane_active = False
+
+        self.toggle_xy_plane()
+        self.toggle_yz_plane()
+        self.toggle_zx_plane()
+
+    # ManimGL-compatible parametric surface wrapper
+
+    def get_parametric_surface(
+        self,
+        func,
+        color=BLUE_E,
+        opacity=0.9,
+        **kwargs
+    ):
+        return Surface(
+            lambda u, v: self.c2p(*func(u, v)),
+            fill_color=color,
+            checkerboard_colors=False,
+            fill_opacity=opacity,
+            **kwargs
+        )
+
+    # ManimGL-compatible parametric curve wrapper
+
+    def get_parametric_curve(
+        self,
+        func,
+        t_range=(0, 1),
+        color=YELLOW,
+        **kwargs
+    ):
+        return ParametricFunction(
+            lambda t: self.c2p(*func(t)),
+            t_range=t_range,
+            color=color,
+            **kwargs
+        )
+
+    def toggle_xy_plane(self):
+        if self.xy_plane_active:
+            self.scene.remove(self.xy_plane)
+        else:
+            self.scene.add(self.xy_plane)
+
+        self.xy_plane_active = not self.xy_plane_active
+
+    def toggle_yz_plane(self):
+        if self.yz_plane_active:
+            self.scene.remove(self.yz_plane)
+        else:
+            self.scene.add(self.yz_plane)
+
+        self.yz_plane_active = not self.yz_plane_active
+
+    def toggle_zx_plane(self):
+        if self.zx_plane_active:
+            self.scene.remove(self.zx_plane)
+        else:
+            self.scene.add(self.zx_plane)
+
+        self.zx_plane_active = not self.zx_plane_active
+
+    def toggle_planes(self):
+        self.toggle_xy_plane()
+        self.toggle_yz_plane()
+        self.toggle_zx_plane()
+
+    def render_contour(
+        self,
+        x_range,
+        y_range,
+        level,
+        eq,
+        step=0.1,
+        color=YELLOW
+    ):
+        segs = get_contour_lines(
+            x_range,
+            y_range,
+            step,
+            level,
+            eq
+        )
+
+        shape = VGroup()
+
+        for start, end in segs:
+            shape.add(
+                Line(
+                    start=self.c2p(*start, level),
+                    end=self.c2p(*end, level),
+                    color=color,
+                )
+            )
+
+        return shape
+	
+class MinMax(InteractiveThreeDScene):
+
+    def blueprint(self):
+
+        self.set_camera_orientation(
+            phi=65 * DEGREES,
+            theta=-45 * DEGREES,
+            gamma=0,
+        )
+
+        axes = MyThreedAxes(
+            activeScene=self,
+            x_custom=True,
+            y_custom=True,
+            z_custom=True,
+            z_range=(-60, 140, 20),
+            x_axis_config={
+                "color": RED,
+                "include_tip": True,
+            },
+            y_axis_config={
+                "color": GREEN,
+                "include_tip": True,
+            },
+            z_axis_config={
+                "unit_size": 0.04,
+                "color": BLUE,
+                "include_tip": True,
+            },
+        )
+
+        axes.toggle_planes()
+        self.add(axes)
+
+        # Original function
+
+        def eq(x, y):
+            return x**2 + y**2 + x**4 + y**4
+
+        # First partial derivatives
+
+        def px_eq(x, y):
+            return 2*x + 4*x**3
+
+        def py_eq(x, y):
+            return 2*y + 4*y**3
+
+        # Second partial derivatives
+
+        def pxx_eq(x, y):
+            return 2 + 12*x**2
+
+        def pyy_eq(x, y):
+            return 2 + 12*y**2
+
+        # Second derivative in radial direction
+
+        def rr_eq(r, theta):
+            c = np.cos(theta)
+            s = np.sin(theta)
+
+            return 2 + 12*r**2*(c**4 + s**4)
+
+        # Surface
+
+        surface = axes.get_parametric_surface(
+            lambda x, y: [x, y, eq(x, y)],
+            u_range=(-5, 5),
+            v_range=(-5, 5),
+            color=GREEN_E,
+            opacity=0.1,
+            resolution=(48, 48),
+            stroke_width=0,
+            stroke_opacity=0,
+        )
+
+        self.add(surface)
+
+        # Cross-section curves
+
+        def get_zx_curve(y, color=YELLOW):
+            return axes.get_parametric_curve(
+                lambda x: [x, y, eq(x, y)],
+                t_range=(-5, 5, 0.08),
+                color=color,
+                stroke_opacity=0.2,
+            )
+
+        def get_yz_curve(x, color=PURPLE):
+            return axes.get_parametric_curve(
+                lambda y: [x, y, eq(x, y)],
+                t_range=(-5, 5, 0.08),
+                color=color,
+                stroke_opacity=0.2,
+            )
+
+        zx_lines = [
+            get_zx_curve(y * 0.25)
+            for y in range(-20, 21)
+        ]
+
+        yz_lines = [
+            get_yz_curve(x * 0.25)
+            for x in range(-20, 21)
+        ]
+
+        self.add(*zx_lines, *yz_lines)
+
+        # Sliders
+
+        angle_slider = Slider(
+            start=[-4.5, -3.2, 0],
+            end=[-0.5, -3.2, 0],
+            value_range=(-PI, PI),
+            init_value=-PI / 4,
+            color=BLUE,
+        )
+
+        x_slider = Slider(
+            start=[1, -3.2, 0],
+            end=[5, -3.2, 0],
+            value_range=(-5, 5),
+            init_value=1,
+            color=RED,
+        )
+
+        y_slider = Slider(
+            start=[-4.5, -3.8, 0],
+            end=[-0.5, -3.8, 0],
+            value_range=(-5, 5),
+            init_value=1,
+            color=GREEN,
+        )
+
+        mid_slider = Slider(
+            start=[1, -3.8, 0],
+            end=[5, -3.8, 0],
+            value_range=(-np.sqrt(50) / 2, np.sqrt(50) / 2),
+            init_value=1,
+            color=PURPLE,
+        )
+
+        angle_label = MathTex(r"\theta", color=BLUE).scale(0.8)
+        x_label = MathTex("x", color=RED).scale(0.8)
+        y_label = MathTex("y", color=GREEN).scale(0.8)
+        mid_label = MathTex("r", color=PURPLE).scale(0.8)
+
+        angle_label.next_to(angle_slider, LEFT, buff=0.2)
+        x_label.next_to(x_slider, LEFT, buff=0.2)
+        y_label.next_to(y_slider, LEFT, buff=0.2)
+        mid_label.next_to(mid_slider, LEFT, buff=0.2)
+
+        self.add_fixed_in_frame_mobjects(
+            angle_slider,
+            x_slider,
+            y_slider,
+            mid_slider,
+            angle_label,
+            x_label,
+            y_label,
+            mid_label,
+        )
+
+        # Radial cross-section
+
+        def get_radial_curve(angle):
+            return axes.get_parametric_curve(
+                lambda r: [
+                    r * np.cos(angle),
+                    r * np.sin(angle),
+                    eq(
+                        r * np.cos(angle),
+                        r * np.sin(angle),
+                    ),
+                ],
+                t_range=(-np.sqrt(50) / 2, np.sqrt(50) / 2, 0.08),
+                color=BLUE,
+            )
+
+        radial_curve = get_radial_curve(angle_slider.get_value())
+
+        def update_radial(m):
+            angle = angle_slider.get_value()
+            m.become(get_radial_curve(angle))
+
+        radial_curve.add_reaction(update_radial)
+
+        # Axis-aligned curves
+
+        xl = axes.get_parametric_curve(
+            lambda x: [x, 0, eq(x, 0)],
+            t_range=(-5, 5, 0.08),
+            color=RED,
+        )
+
+        yl = axes.get_parametric_curve(
+            lambda y: [0, y, eq(0, y)],
+            t_range=(-5, 5, 0.08),
+            color=GREEN,
+        )
+
+        self.add(radial_curve, xl, yl)
+
+        # Second derivative values
+
+        x0 = x_slider.get_value()
+        y0 = y_slider.get_value()
+        r0 = mid_slider.get_value()
+        theta0 = angle_slider.get_value()
+
+        pxx_value = DecimalNumber(
+            pxx_eq(x0, y0),
+            num_decimal_places=3,
+            color=RED,
+        ).scale(0.8)
+
+        pyy_value = DecimalNumber(
+            pyy_eq(x0, y0),
+            num_decimal_places=3,
+            color=GREEN,
+        ).scale(0.8)
+
+        rr_value = DecimalNumber(
+            rr_eq(r0, theta0),
+            num_decimal_places=3,
+            color=BLUE,
+        ).scale(0.8)
+
+        pxx_value.to_corner(UR, buff=0.5)
+
+        pyy_value.next_to(
+            pxx_value,
+            DOWN,
+            aligned_edge=RIGHT,
+            buff=0.3,
+        )
+
+        rr_value.next_to(
+            pyy_value,
+            DOWN,
+            aligned_edge=RIGHT,
+            buff=0.3,
+        )
+
+        pxx_value.add_reaction(
+            lambda m: m.set_value(
+                pxx_eq(
+                    x_slider.get_value(),
+                    y_slider.get_value(),
+                )
+            )
+        )
+
+        pyy_value.add_reaction(
+            lambda m: m.set_value(
+                pyy_eq(
+                    x_slider.get_value(),
+                    y_slider.get_value(),
+                )
+            )
+        )
+
+        rr_value.add_reaction(
+            lambda m: m.set_value(
+                rr_eq(
+                    mid_slider.get_value(),
+                    angle_slider.get_value(),
+                )
+            )
+        )
+
+        self.add_fixed_in_frame_mobjects(
+            pxx_value,
+            pyy_value,
+            rr_value,
+        )
+
+        # Moving points
+
+        def update_dx(m):
+            x = x_slider.get_value()
+            m.move_to(
+                axes.c2p(x, 0, eq(x, 0))
+            )
+
+        def update_dy(m):
+            y = y_slider.get_value()
+            m.move_to(
+                axes.c2p(0, y, eq(0, y))
+            )
+
+        def update_dm(m):
+            r = mid_slider.get_value()
+            theta = angle_slider.get_value()
+
+            x = r * np.cos(theta)
+            y = r * np.sin(theta)
+
+            m.move_to(
+                axes.c2p(x, y, eq(x, y))
+            )
+
+        x_point = Dot3D().set_color(RED)
+        y_point = Dot3D().set_color(GREEN)
+        mid_point = Dot3D().set_color(PURPLE)
+
+        x_point.add_reaction(update_dx)
+        y_point.add_reaction(update_dy)
+        mid_point.add_reaction(update_dm)
+
+        update_dx(x_point)
+        update_dy(y_point)
+        update_dm(mid_point)
+
+        self.add(x_point, y_point, mid_point)
+
+    def construct(self):
+        pass
+
+
+  </script>
+</wanim-scene>
+
+
+<p>if you played with it a bit you can see we only can go up, so it&rsquo;s must be a min, how do we deal with it, how can we quantify that,
+<strong>we want that the sign of second partial (in any direction) to be the same!!!!</strong>, okay what we have is $f(x, y) = &hellip;.$, but we can transform
+the function to be like $f(\theta, t) = &hellip;$, and that is not that hard to do $x = t * \cos(\theta)$ and $y = t * \sin(\theta)$, with
+this new way of looking at the function we can think of the function is taking direction $\theta$ btw is relative to x-axis, and $t$
+how much distance in that direction from the origin, play a bit with scene below.</p>
+<p><img loading="lazy" src="/min_max/9.png"></p>
+<wanim-scene quality="-qm">
+  <script type="text/x-python">
+
+from manim import *
+
+class MinMax5(InteractiveThreeDScene):
+    def blueprint(self):
+        self.set_camera_orientation(
+            theta=-45 * DEGREES,
+			phi=70*DEGREES,
+            gamma=0,
+        )
+        axes = ThreeDAxes(
+            x_range=(-3, 3, 1),
+            y_range=(-3, 3, 1),
+            z_range=(-6, 6, 1),
+            x_axis_config={
+                "color": RED,
+                "include_ticks": False,
+            },
+            y_axis_config={
+                "color": GREEN,
+                "include_ticks": False,
+            },
+            z_axis_config={
+                "color": BLUE,
+                "include_ticks": False,
+            },
+        )
+
+        self.add(axes)
+
+        def eq_xy(x, y):
+            return (x**2) / 2 + (y**2) / 4 + x*y
+
+        def eq_theta_t(theta, t):
+            return (t**2 / 2) * (
+                (np.cos(theta)**2 + 1) / 2 + np.sin(2 * theta)
+            )
+
+        def pt_eq1(theta, t):
+            return t * (
+                (np.cos(theta)**2 + 1) / 2 + np.sin(2 * theta)
+            )
+
+        def pt_eq2(theta, t):
+            return (
+                (np.cos(theta)**2 + 1) / 2 + np.sin(2 * theta)
+            )
+
+
+        surface = Surface(
+            lambda u, v: axes.c2p(
+                u,
+                v,
+                eq_xy(u, v),
+            ),
+            u_range=(-3, 3),
+            v_range=(-3, 3),
+            resolution=(32, 32),
+            fill_color=TEAL,
+            fill_opacity=0.3,
+            stroke_width=0,
+        )
+
+        self.add(surface)
+
+        t_range = (-3, 3)
+        dt = 0.3
+        tpos = 0.2
+
+        angle_slider = Slider(
+            start=[-4, -3, 0],
+            end=[4, -3, 0],
+            value_range=(0, PI),
+            init_value=0,
+            color=YELLOW,
+        )
+
+        self.add_fixed_in_frame_mobjects(angle_slider)
+
+        def get_angle():
+            return angle_slider.get_value()
+
+        first_derivative_value = DecimalNumber(
+            pt_eq1(get_angle(), tpos),
+            num_decimal_places=3,
+        ).set_color(YELLOW)
+
+        second_derivative_value = DecimalNumber(
+            pt_eq2(get_angle(), 0),
+            num_decimal_places=3,
+        ).set_color(BLUE)
+
+        first_derivative_value.add_reaction(
+            lambda m: m.set_value(pt_eq1(get_angle(), tpos))
+        )
+
+        second_derivative_value.add_reaction(
+            lambda m: m.set_value(pt_eq2(get_angle(), 0))
+        )
+
+        der_values = VGroup(
+            first_derivative_value,
+            second_derivative_value,
+        ).arrange(DOWN, buff=0.2).to_edge(UR)
+
+        self.add_fixed_in_frame_mobjects(der_values)
+
+        def get_slope():
+            angle = get_angle()
+
+            return Line(
+                start=axes.c2p(
+                    (tpos - dt) * np.cos(angle),
+                    (tpos - dt) * np.sin(angle),
+                    eq_theta_t(angle, tpos) - pt_eq1(angle, tpos) * dt,
+                ),
+                end=axes.c2p(
+                    (tpos + dt) * np.cos(angle),
+                    (tpos + dt) * np.sin(angle),
+                    eq_theta_t(angle, tpos) + pt_eq1(angle, tpos) * dt,
+                ),
+                color=YELLOW,
+            )
+
+        slope = get_slope()
+        slope.add_reaction(lambda m: m.become(get_slope()))
+
+        def get_marker():
+            angle = get_angle()
+
+            return Dot3D().set_color(RED).move_to(
+                axes.c2p(
+                    tpos * np.cos(angle),
+                    tpos * np.sin(angle),
+                    eq_theta_t(angle, tpos),
+                )
+            )
+
+        marker = get_marker()
+        marker.add_reaction(lambda m: m.become(get_marker()))
+
+        def get_curve():
+            angle = get_angle()
+
+            return ParametricFunction(
+                lambda t: axes.c2p(
+                    t * np.cos(angle),
+                    t * np.sin(angle),
+                    eq_theta_t(angle, t),
+                ),
+                t_range=(*t_range, 0.08),
+                color=BLUE,
+            )
+
+        curve = get_curve()
+        curve.add_reaction(lambda m: m.become(get_curve()))
+
+        self.add(curve, slope, marker)
+
+
+
+  </script>
+</wanim-scene>
+
+
+<p>and remember $\frac{\partial f}{\partial x} = 0$ and $\frac{\partial f}{\partial y} = 0$,
+how to read the graph is like this blue number on TOP RIGHT represent second partial derivative
+in blue direction, and yellow number represent slope <strong>NEAR</strong> the critical point so you could
+see the effect of second partial derivative on it because if we stay at criticl point it&rsquo;s going
+to be staying at zero and that does not tell you that much, move slider and you will see that there&rsquo;s
+cases where function will go up, and there&rsquo;s cases where it will go down so can not be min or max,
+and now we have nice way to talk about it ($f(\theta, t) = &hellip;$), if $\frac{\partial^{2}f}{\partial t^{2}} = &hellip;$
+does not change sign in any direction(by that we mean any $\theta$) it means we are at min or max,
+okay let&rsquo;s pick example so we are not talking in the skies
+$$
+f(x, y) = \frac{x^{2}}{2} + \frac{y^{2}}{4} + x \cdot y
+$$</p>
+<p>$$
+x(t, \theta) = t \cdot \cos(\theta)
+$$
+$$
+y(t, \theta) = t \cdot \sin(\theta)
+$$</p>
+<p>let&rsquo;s substitute that</p>
+<p>$$
+F(\theta, t) = f(x(t, \theta), y(t, \theta))
+$$</p>
+<p>$$
+F(\theta, t) = \frac{t^{2}\cos(\theta)^{2}}{2} + \frac{t^{2}\sin(\theta)^{2}}{4} + t^{2}\cos(\theta)\sin(\theta)
+$$</p>
+<p>$$
+F(\theta, t) = \frac{t^2}{2} [\cos(\theta)^{2} + \frac{\sin(\theta)^{2}}{2} + 2 \sin(\theta) \cos(\theta)]
+$$
+$$
+F(\theta, t) = \frac{t^2}{2} [\cos(\theta)^{2} + \frac{\sin(\theta)^{2}}{2} + \sin(2\theta)]
+$$</p>
+<p>now we could investigate this $$\frac{\partial^{2}f}{\partial t^{2}}$$ if this ever changes sign it means not max nor min</p>
+<p>okay in our example it&rsquo;s</p>
+<p>$$
+\frac{\partial^{2}f}{\partial t^{2}} = \frac{\cos(\theta)^{2}}{2} + \frac{\sin(\theta)^{2}}{4} + \cos(\theta)\sin(\theta)
+$$</p>
+<p>so if this sometimes negative sometimes postive it means saddel point, notice something without doing in calc this can sometimes
+be postive sometime negative because $\frac{\cos(\theta)^{2}}{2} + \frac{\sin(\theta)^{2}}{4} &gt; 0$ &ldquo;but <strong>not</strong> bigger than $1/2$&rdquo;
+but notice the other part $\cos(\theta)\sin(\theta) = \sin(2\cdot\theta)/2$ can become $-1/2$ which mean yeah it can become negative btw at this point this is
+just a <em>feeling</em> not concerate,</p>
+<p><img loading="lazy" src="/min_max/10.png"></p>
+<p>but hold on why &ldquo;but not bigger than $1/2$&rdquo; because of the fractions that we had in the original
+functions $\frac{x^{2}}{2}$ and $\frac{y^{2}}{4}$, which means we could update the original function to be like $2x^{2}$ and $2y^{2}$
+instead let&rsquo;s try it</p>
+<wanim-scene quality="-qm">
+  <script type="text/x-python">
+
+
+
+from manim import *
+import numpy as np
+
+
+class MinMax5(InteractiveThreeDScene):
+    def blueprint(self):
+        self.set_camera_orientation(
+            phi=65 * DEGREES,
+            theta=-45 * DEGREES,
+            gamma=0,
+        )
+        axes = ThreeDAxes(
+            x_range=(-3, 3, 1),
+            y_range=(-3, 3, 1),
+            z_range=(-5, 50, 10),
+            x_axis_config={
+                "color": RED,
+                "include_ticks": False,
+                "include_tip": True,
+            },
+            y_axis_config={
+                "color": GREEN,
+                "include_ticks": False,
+                "include_tip": True,
+            },
+            z_axis_config={
+                "color": BLUE,
+                "include_ticks": False,
+                "include_tip": True,
+            },
+        )
+
+        self.add(axes)
+
+        def eq_xy(x, y):
+            return 2 * x**2 + 2 * y**2 + x * y
+
+        def eq_theta_t(theta, t):
+            return t**2 * (2 + np.cos(theta) * np.sin(theta))
+
+        def pt_eq1(theta, t):
+            return 2 * t * (2 + np.cos(theta) * np.sin(theta))
+
+        def pt_eq2(theta, t):
+            return 2 * (2 + np.cos(theta) * np.sin(theta))
+
+        surface = Surface(
+            lambda u, v: axes.c2p(u, v, eq_xy(u, v)),
+            u_range=(-3, 3),
+            v_range=(-3, 3),
+            resolution=(32, 32),
+            fill_color=TEAL,
+            fill_opacity=0.3,
+            stroke_width=0,
+        )
+
+        self.add(surface)
+
+        t_range = (-3, 3)
+        dt = 0.3
+        tpos = 0.2
+
+        angle_slider = Slider(
+            start=[-4, -3, 0],
+            end=[4, -3, 0],
+            value_range=(0, PI),
+            init_value=0,
+            color=YELLOW,
+        )
+
+        self.add_fixed_in_frame_mobjects(angle_slider)
+
+        def get_angle():
+            return angle_slider.get_value()
+
+        xy_label = MathTex(
+            r"f(x,y)=2x^2+2y^2+xy"
+        ).set_color(BLUE)
+
+        theta_t_label = MathTex(
+            r"F(\theta,t)=t^2(2+\cos\theta\sin\theta)"
+        ).set_color(BLUE)
+
+        function_labels = VGroup(
+            xy_label,
+            theta_t_label,
+        ).arrange(DOWN, aligned_edge=RIGHT, buff=0.2).to_corner(UL)
+
+        first_derivative_value = DecimalNumber(
+            pt_eq1(get_angle(), tpos),
+            num_decimal_places=3,
+        ).set_color(YELLOW)
+
+        second_derivative_value = DecimalNumber(
+            pt_eq2(get_angle(), 0),
+            num_decimal_places=3,
+        ).set_color(BLUE)
+
+        first_derivative_value.add_reaction(
+            lambda m: m.set_value(pt_eq1(get_angle(), tpos))
+        )
+
+        second_derivative_value.add_reaction(
+            lambda m: m.set_value(pt_eq2(get_angle(), 0))
+        )
+
+        der_values = VGroup(
+            first_derivative_value,
+            second_derivative_value,
+        ).arrange(DOWN, buff=0.2)
+
+        der_values.to_corner(UR)
+
+        self.add_fixed_in_frame_mobjects(
+            function_labels,
+            der_values,
+        )
+
+        def get_slope():
+            angle = get_angle()
+
+            return Line(
+                start=axes.c2p(
+                    (tpos - dt) * np.cos(angle),
+                    (tpos - dt) * np.sin(angle),
+                    eq_theta_t(angle, tpos)
+                    - pt_eq1(angle, tpos) * dt,
+                ),
+                end=axes.c2p(
+                    (tpos + dt) * np.cos(angle),
+                    (tpos + dt) * np.sin(angle),
+                    eq_theta_t(angle, tpos)
+                    + pt_eq1(angle, tpos) * dt,
+                ),
+                color=YELLOW,
+            )
+
+        slope = get_slope()
+        slope.add_reaction(
+            lambda m: m.become(get_slope())
+        )
+
+        def get_marker():
+            angle = get_angle()
+
+            return Dot3D().set_color(RED).move_to(
+                axes.c2p(
+                    tpos * np.cos(angle),
+                    tpos * np.sin(angle),
+                    eq_theta_t(angle, tpos),
+                )
+            )
+
+        marker = get_marker()
+        marker.add_reaction(
+            lambda m: m.become(get_marker())
+        )
+
+        def get_curve():
+            angle = get_angle()
+
+            return ParametricFunction(
+                lambda t: axes.c2p(
+                    t * np.cos(angle),
+                    t * np.sin(angle),
+                    eq_theta_t(angle, t),
+                ),
+                t_range=(*t_range, 0.08),
+                color=BLUE,
+            )
+
+        curve = get_curve()
+        curve.add_reaction(
+            lambda m: m.become(get_curve())
+        )
+
+        self.add(curve, slope, marker)
+
+
+  </script>
+</wanim-scene>
+
+
+<p>as you can see go in any direction you want second partial is positive, and slope is postive <em>near</em> it,
+which means move any way you can, you can only go up, which means we are at min, that&rsquo;s nice, which
+means if somehow we can answer whehter $\frac{\partial^{2}f}{\partial t^{2}}$ will not change sign
+we can answer whether it&rsquo;s min or max or saddel, but before we move on, can we write $\frac{\partial^{2}f}{\partial t^{2}}$
+relative to the original function instead of all the $\cos(\theta)$, $\sin(\theta)$ flying around, i imagine
+that would be tricky to deal with, btw we don&rsquo;t need $F(\theta, t)$ we care only about second derivative with
+respect to $t$, so let&rsquo;s do it,</p>
+<p>remeber we have
+$$
+F(\theta, t) =  f(x, y)
+$$</p>
+<p>and we know that</p>
+<p>$$
+x = t \cdot \cos(\theta) \qquad
+y = t \cdot \sin(\theta)
+$$</p>
+<p>and our question is how does $F$ changes as we change $t$ well we know it&rsquo;s going to change the same way $f(x, y)$ changes,
+using <em>chain rule</em> (it would help if you learn a bit about chain rule before you move on) we&rsquo;ll have</p>
+<p>$$
+dx = \dot{x} \cdot dt \qquad dy = \dot{y} \cdot dt
+$$</p>
+<p>i.e changing a $t$ a bit would lead to changing $x(\theta, t)$ and $y(\theta, t)$, which in turn changes $f(x, y)$</p>
+<p>and we know that changing x by $dx$ alone is</p>
+<p>$$
+df = \frac{\partial f}{\partial x} \cdot dx
+$$</p>
+<p>and changing y by $dy$</p>
+<p>$$
+df = \frac{\partial f}{\partial y} \cdot dy
+$$</p>
+<p>so changing $t$ by $dt$ which in turn changes $x(\theta, t)$ and $y(\theta, t)$ it mean just combine both changes. (classic chain rule)</p>
+<p>$$
+df = \frac{\partial f}{\partial x} \cdot \dot{x} \cdot dt + \frac{\partial f}{\partial y} \cdot \dot{y} \cdot dt
+$$</p>
+<p>and we know</p>
+<p>$$
+\dot{x} = \cos(\theta) \quad \dot{y} = \sin(\theta)
+$$</p>
+<p>which means</p>
+<p>$$
+df = \frac{\partial f}{\partial x} \cdot \cos(\theta) \cdot dt + \frac{\partial f}{\partial y} \cdot \sin(\theta) \cdot dt
+$$</p>
+<p>$$
+\frac{\partial f}{\partial t}= \frac{\partial f}{\partial x} \cdot \cos(\theta) + \frac{\partial f}{\partial y} \cdot \sin(\theta)
+$$</p>
+<p>doing the same again would get you</p>
+<p>$$
+\frac{\partial^{2} f}{\partial t^{2}}= \frac{\partial^{2} f}{\partial x^{2}} \cdot \cos(\theta)^{2} + 2 \cdot \frac{\partial^{2} f}{\partial y \partial x} \cdot \cos(\theta) \sin(\theta) + \frac{\partial^{2} f}{\partial y^{2}} \cdot \sin(\theta)^{2}
+$$</p>
+<p>let&rsquo;s factor out $\cos(t)^{2}$</p>
+<p>$$
+\frac{\partial^2 f}{\partial t^2} = \cos^2(\theta) \left[ \frac{\partial^2 f}{\partial x^2} + 2\tan(\theta)\frac{\partial^2 f}{\partial y\partial x} + \tan^2(\theta)\frac{\partial^2 f}{\partial y^2} \right]
+$$</p>
+<p>remember why are we here if somehow can guarantee that second partial always have the same sign we are either <strong>min</strong> or <strong>max</strong>, notice something second partial does not really depend on $t$,
+only on $\theta$ so let&rsquo;s think of this function, it&rsquo;s a function of $\theta$ only and not changing sign really mean either the function is always above the line $y=0$ or below it,</p>
+<p><img loading="lazy" src="/min_max/11.png"></p>
+<p>which means that if we think of this as normal function it does not have any roots, and remember all partials involved in the equations are constants so don&rsquo;t get intimidated by them, the only variable in play is $\theta$</p>
+<p>and looking at the factored out part $\cos(\theta)^{2}$ has no say in the answer because it&rsquo;s always positive, so let&rsquo;s not care about it, and just get rid of it and make it like new function</p>
+<p>$$
+h(\theta) = \left[ \frac{\partial^2 f}{\partial x^2} + 2\tan(\theta)\frac{\partial^2 f}{\partial y\partial x} + \tan^2(\theta)\frac{\partial^2 f}{\partial y^2} \right]
+$$</p>
+<p>did you see it???</p>
+<p>let&rsquo;s set $X = tan(\theta)$</p>
+<p>$$
+\left[ X^2\frac{\partial^2 f}{\partial y^2} + 2X\frac{\partial^2 f}{\partial y \partial x} +   \frac{\partial^2 f}{\partial x^2}\right]
+$$</p>
+<p>this is just quadratic formula, which means in order for the entire story to be min/max it should not have any solution?? why well because if it has solution
+it means it corossed $y=0$ line, which means sometimes it was negative and sometimes it&rsquo;s postive so the original surfaces in some direction it&rsquo;s going up, and some other direction it&rsquo;s going doing, so no min or max.</p>
+<p>and in order to have no solution</p>
+<p>$$
+\sqrt{4 \cdot \frac{\partial^2 f}{\partial y \partial x}^{2} - 4 \cdot \frac{\partial^2 f}{\partial y^2} \cdot \frac{\partial^2 f}{\partial x^2}&lt;0}
+$$</p>
+<p>i.e</p>
+<p>$$
+\frac{\partial^2 f}{\partial y^2} \cdot \frac{\partial^2 f}{\partial x^2} - \frac{\partial^2 f}{\partial y \partial x}^{2} &gt; 0
+$$</p>
+<p>now we can answer the question easy whether it&rsquo;s saddel point or not, now we know it&rsquo;s either min or max, that&rsquo;s it
+but which one? don&rsquo;t worry this is easy because we know that if $\frac{\partial^2 f}{\partial t^2} &gt; 0$ it&rsquo;s curving up,
+i.e we should be at MIN if $\frac{\partial^2 f}{\partial t^2} &lt; 0$  it&rsquo;s MAX, okay!!! then how do we know if $\frac{\partial^2 f}{\partial t^2}$ is negative or positive,
+what are we going to plug values and check??, well no need to do so because notice  what is being multipled by $ X^{2} $, that is the one controlling whether qudractice is curving up or down, postive means up, negative going down.</p>
+<p>$$
+\left[ X^2\frac{\partial^2 f}{\partial y^2} + 2X\frac{\partial^2 f}{\partial y \partial x} +   \frac{\partial^2 f}{\partial x^2}\right]
+$$</p>
+<p>so if $\frac{\partial^2 f}{\partial y^2}&gt;0$ it means surface curving up i.e min, dah, and it does not matter if it&rsquo;s $\frac{\partial^2 f}{\partial x^2}$,
+because we already established that they should be curving in the same direction, that&rsquo;s why you might find online $\frac{\partial^2 f}{\partial x^2}$ used, and you
+could reach the same if you factored out $\sin(\theta)$ instead of $\cos(\theta)$ earlier</p>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+    </ul>
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://gharbaoui.github.io/">What I Understood</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        
+        let menuScrollTimeout;
+        menu.addEventListener("scroll", function () {
+            clearTimeout(menuScrollTimeout);
+            menuScrollTimeout = setTimeout(function () {
+                localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+            }, 150);
+        }, { passive: true });
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            const target = document.querySelector(`[id='${decodeURIComponent(id)}']`);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                target.scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                target.scrollIntoView();
+            }
+            
+            
+            if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) {
+                target.setAttribute("tabindex", "-1");
+            }
+            target.focus({ preventScroll: true });
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    var scrollTicking = false;
+    
+    window.addEventListener("scroll", function () {
+        if (scrollTicking) {
+            return;
+        }
+        scrollTicking = true;
+        requestAnimationFrame(function () {
+            const scrollThreshold = window.innerHeight;
+            const shown = document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold;
+            toplink.classList.toggle("hidden", !shown);
+            scrollTicking = false;
+        });
+    }, { passive: true });
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

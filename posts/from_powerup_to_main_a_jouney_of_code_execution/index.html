@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>From Power Up to Main: The Journey of Code Execution | What I Understood</title>
+<meta name="keywords" content="">
+<meta name="description" content="Assumptions
+I&rsquo;m assuming you have some basic knowledge of the compilation process and a little about linkers,
+you don&rsquo;t need to be an expert
+Why Understanding Matters
+I&rsquo;m not a big fan of the idea that I can just press the green button and, boom, my code is somehow
+executing and being debugged on my MCU. I always like to understand what happens before I start using
+that IDE. In this article, you&rsquo;ll learn what goes on under the hood, and this knowledge can help you
+become independent from any IDE but also enable you to add custom frimware maybe your OS&hellip;">
+<meta name="author" content="Mohamed El Gharbaoui">
+<link rel="canonical" href="https://gharbaoui.github.io/posts/from_powerup_to_main_a_jouney_of_code_execution/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.95ae6e9689bd0037456375629f411acbf8ed76e0e9a7599900ad281f9526dee6.css" integrity="sha256-la5ulom9ADdFY3Vin0Eay/jtduDpp1mZAK0oH5Um3uY=" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://gharbaoui.github.io/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://gharbaoui.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://gharbaoui.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://gharbaoui.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://gharbaoui.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://gharbaoui.github.io/posts/from_powerup_to_main_a_jouney_of_code_execution/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body);"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    renderMathInElement(document.body, {
+        delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false},
+            {left: "\\[", right: "\\]", display: true}
+        ],
+        throwOnError: false
+    });
+});
+</script>
+
+
+<script type="importmap">
+{
+  "imports": {
+    "numpy-ts": "https://cdn.jsdelivr.net/npm/numpy-ts/dist/numpy-ts.browser.js"
+  }
+}
+</script>
+
+<script
+  type="module"
+  src="https://cdn.jsdelivr.net/npm/@wanimjs/wanim/browser/wanim-element.browser.js">
+</script>
+
+
+
+<meta property="og:url" content="https://gharbaoui.github.io/posts/from_powerup_to_main_a_jouney_of_code_execution/">
+  <meta property="og:site_name" content="What I Understood">
+  <meta property="og:title" content="From Power Up to Main: The Journey of Code Execution">
+  <meta property="og:description" content="Assumptions I’m assuming you have some basic knowledge of the compilation process and a little about linkers, you don’t need to be an expert
+Why Understanding Matters I’m not a big fan of the idea that I can just press the green button and, boom, my code is somehow executing and being debugged on my MCU. I always like to understand what happens before I start using that IDE. In this article, you’ll learn what goes on under the hood, and this knowledge can help you become independent from any IDE but also enable you to add custom frimware maybe your OS…">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2024-11-05T12:02:28+01:00">
+    <meta property="article:modified_time" content="2024-11-05T12:02:28+01:00">
+    <meta property="og:image" content="https://gharbaoui.github.io/from_boot_to_main/cover1">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://gharbaoui.github.io/from_boot_to_main/cover1">
+  <meta name="twitter:title" content="From Power Up to Main: The Journey of Code Execution">
+  <meta name="twitter:description" content="Assumptions I’m assuming you have some basic knowledge of the compilation process and a little about linkers, you don’t need to be an expert
+Why Understanding Matters I’m not a big fan of the idea that I can just press the green button and, boom, my code is somehow executing and being debugged on my MCU. I always like to understand what happens before I start using that IDE. In this article, you’ll learn what goes on under the hood, and this knowledge can help you become independent from any IDE but also enable you to add custom frimware maybe your OS…">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "https://gharbaoui.github.io/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "From Power Up to Main: The Journey of Code Execution",
+      "item": "https://gharbaoui.github.io/posts/from_powerup_to_main_a_jouney_of_code_execution/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "From Power Up to Main: The Journey of Code Execution",
+  "name": "From Power Up to Main: The Journey of Code Execution",
+  "description": "Assumptions I\u0026rsquo;m assuming you have some basic knowledge of the compilation process and a little about linkers, you don\u0026rsquo;t need to be an expert\nWhy Understanding Matters I\u0026rsquo;m not a big fan of the idea that I can just press the green button and, boom, my code is somehow executing and being debugged on my MCU. I always like to understand what happens before I start using that IDE. In this article, you\u0026rsquo;ll learn what goes on under the hood, and this knowledge can help you become independent from any IDE but also enable you to add custom frimware maybe your OS\u0026hellip;\n",
+  "keywords": [
+    
+  ],
+  "articleBody": "Assumptions I’m assuming you have some basic knowledge of the compilation process and a little about linkers, you don’t need to be an expert\nWhy Understanding Matters I’m not a big fan of the idea that I can just press the green button and, boom, my code is somehow executing and being debugged on my MCU. I always like to understand what happens before I start using that IDE. In this article, you’ll learn what goes on under the hood, and this knowledge can help you become independent from any IDE but also enable you to add custom frimware maybe your OS…\nCase Study: STM43F446RE I’m going to use the STM32F446RE as a demonstration, but the process is very similar, especially for other Cortex-M microcontrollers.\nBOOT Process Let’s answer the question of how this MCU boots. for example, if you are familiar with x86 architecture, you might know that there’s special location where the cpu “starts”, such as the MBR, and that there are operating modes like real mode and protected mode. if you’re not familiar with this. don’t worry, I’ll explain. Wait, What are ‘BOOT pins’? Well, typically, MCU manufactures provide jumpers that allow you to configure the boot options. This configuration is usually done using jumpers that look like these. let’s see if my MCU has them That’s still not very clear. Now I have Three questions:\nHow many pins should there be? Which values correspond to each mode? Most importantly, where are these pins located on the MCU so I can configure them? Or, if they’re hardwired, how can I determine which mode is set? Answers\nSince there are three modes, there should be at least two pins. here’s encoding of each mode I had a question about SYSCLK: Do I need to set something to select which oscillator to use? Well, as you can see, we don’t need to worry about it. here’s default value of BOOT0 With this knowledge, we understand that we are booting from flash memory.\nSo What? well first my code should be in flash, later we’ll look into the memory map for more info\nRESET If you’ve noticed, the term ‘reset vector’ appears frequently, which might suggest a connection to something called the vector table. Let’s take a closer look at it. What We Know So Far booting from flash At reset, the MCU loads the stack pointer (sp) from address 0x00000004 and sets the program counter (pc) to the reset vector, which is located at 0x00000004 vector table is located at 0x00000000 Memory Map I usually like to look at the memory map to get a sense of where everything is located. it really helps me when debugging at this level As you can see, flash memory is located at 0x08000000, so when constructing the ELF file, the vector table with the correct values should be placed there.\nThis is rough explanation at this point. I’ll blink the LED, but what matters is not what’s inside the ‘main’ function. I’m explaining how we reached that point.\nOkay, now let’s place the vector table at the start. Usually, when I need this level of control over where certain things should go, I create custom sections. This way, I can reference them later in the linker script.\nBy the way, I’m using the GNU toolchain, and here’s how you do it so let’s construct vector table, According to here’s what the source\nfocus only on these for now\nuint32_t vector_table[] __attribute__((section (\".cs_vectors\"))) = { (uint32_t)\u0026_start_of_sram, (uint32_t)reset_vector, ... } You might have questions about the other ‘attribute’—let me explain. Since I’m not focusing on other interrupts for now, I won’t implement them. Some of them are user-defined, so instead of implementing all of them, we’ll use\n__attribute__((weak, alias(\"blocking_handler\"))) to say that if this symbol is not defined, it will default to “blocking_handler”, here’s small demonstration:\n// test.c file int default_add(int a, int b) {return a + b;} int add(int, int) __attribute__((weak, alias(\"default_add\"))); int main() { return add(3, 2); } // add.c file int add(int a, int b) { return a + b + 34; } and if you have question about “_start_of_sram” that will come from linker script and if you have been following this far, you would know whatever the value of this “_start_of_sram”, will be stored in stack pointer so it should be at the end of sram since the stack is going “down”\nlet’s write a simple linker script look at PROVIDE(_start_of_sram = ORIGIN(sram) + LENGTH(sram)); This is the point where ‘_start_of_sram’ is set. Now, keep a close eye on this.\n\u003e sram AT \u003e flash What we’re saying here is that the virtual address will be in SRAM, while the logical address will be in flash. But Why? first of all, the .data section contains initialized global variables.\nuint32_t AAA = 90; // it will end up in the .data section uint32_t b; // in .bss section int main() { ... // something with variable AAA } So, ‘AAA = 90’ needs to be stored somewhere persistent, which is why we put it in flash memory since flash is non-volatile. At startup (inside reset_vector), we’ll copy it to SRAM. But why copy it to SRAM? we could update the value directly in flash, since we can write to flash during frimware updates. However, writing to flash is expensive in terms of time and resources. Additionally, during the lifetime of your program, the value will likely change. if we leave it in flash, those changes would be retained across power cycles, which is not desireable. By copy it to SRAM, we ensure that the value can be modified without affecting the flash storage, and it will reset to it’s default state on the next power-up. What ‘SRAM AT \u003e Flash’ means is that when writing the ELF file to the MCU, the .data section will be placed in flash. However, when referenced in the source code, it will appear as if it is in SRAM. Remember, in the reset vector, I’ll copy the .data section from flash to SRAM before handing control over to the main function. This way, everything works as expected for the user.\nas you can see that assembly of result is referencing SRAM area, and here’s if we did just \u003eflash As you can see, my code would be working directly with flash, which we don’t want. Now, we need to copy the .data section from flash to SRAM and then transfer control to the main function. To Copy something, we need three things: where to store it, where to read it from, and how much to copy. Okay let’s go back to the linker script\n... _start_of_text = .; ... _end_of_text = .; ... _start_of_data = .; ... _end_of_data = .; ... ... these are symbols that the linker will add them and we access them from our source files Here’s the source code for the copy operation.\nextern uint32_t _start_of_text; extern uint32_t _end_of_text; extern uint32_t _start_of_data; extern uint32_t _end_of_data; extern uint32_t _start_of_bss; extern uint32_t _end_of_bss; void reset_vector(void) { const uint32_t data_section_size = \u0026_end_of_data - \u0026_start_of_data; uint32_t* data_section_dst_on_sram_ptr = (uint32_t*)\u0026_start_of_data; const uint32_t* where_to_start_copy_from_ptr = (uint32_t*)\u0026_end_of_text; for (uint32_t i = 0; i \u003c data_section_size; ++i) { data_section_dst_on_sram_ptr[i] = where_to_start_copy_from_ptr[i]; } } I’m going to do the same for the .bss section.\nconst uint32_t bss_size = \u0026_end_of_bss - \u0026_start_of_bss; uint32_t* bss_dst = (uint32_t*)\u0026_start_of_bss; for (uint32_t i = 0; i \u003c bss_size; ++i) { bss_dst[i] = 0; } Now we’re ready to call “main”. By the way, I’ve decided to name it “system_start” instead.\nextern void\tsystem_start(void); void reset_vector(void) { const uint32_t data_section_size = \u0026_end_of_data - \u0026_start_of_data; uint32_t* data_section_dst_on_sram_ptr = (uint32_t*)\u0026_start_of_data; const uint32_t* where_to_start_copy_from_ptr = (uint32_t*)\u0026_end_of_text; for (uint32_t i = 0; i \u003c data_section_size; ++i) { data_section_dst_on_sram_ptr[i] = where_to_start_copy_from_ptr[i]; } const uint32_t bss_size = \u0026_end_of_bss - \u0026_start_of_bss; uint32_t* bss_dst = (uint32_t*)\u0026_start_of_bss; for (uint32_t i = 0; i \u003c bss_size; ++i) { bss_dst[i] = 0; } system_start(); } Let’s verify it using gdb. By the way, I’m using Segger J-Link, but you could also use an ST-Link on board or even GDB with OpenOCD. This is just my preference.\nAs you can see, it’s working. Now, I can put whatever I want there. let’s blink the builtin LED. Here’s the source code for it.\n#include #define GPIOA_ADDR 0x40020000 #define RCC_ADDR 0x40023800 #define RCC_AHB1 *(volatile uint32_t *)(RCC_ADDR + 0x30) #define GPIOA_ODR *(volatile uint32_t *)(GPIOA_ADDR + 0x14) #define GPIOA_MODER *(volatile uint32_t *)(GPIOA_ADDR + 0x00) #define GPIOA_OTYPER *(volatile uint32_t *)(GPIOA_ADDR + 0x04) #define GPIOA_OSPEEDER *(volatile uint32_t *)(GPIOA_ADDR + 0x08) #define PIN5_ON (1 \u003c\u003c 5) #define PIN5_OFF ~PIN5_ON void\tsystem_start(void) { RCC_AHB1 |= 0x01; // enable clock for ahb GPIOA_MODER |= (1 \u003c\u003c 10); // input or output // bad line GPIOA_OSPEEDER |= 0x00; // speed low GPIOA_OTYPER |= (0 \u003c\u003c 5); // probably will change push-pull drain while(1) { GPIOA_ODR |= PIN5_ON; for (int i = 0; i \u003c 500000; ++i); GPIOA_ODR \u0026= (PIN5_OFF); for (int i = 0; i \u003c 500000; ++i); } } I’m not going to explain this source code right now because this article isn’t about that. source code\n",
+  "wordCount" : "1512",
+  "inLanguage": "en",
+  "image":"https://gharbaoui.github.io/from_boot_to_main/cover1","datePublished": "2024-11-05T12:02:28+01:00",
+  "dateModified": "2024-11-05T12:02:28+01:00",
+  "author":{
+    "@type": "Person",
+    "name": "Mohamed El Gharbaoui"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://gharbaoui.github.io/posts/from_powerup_to_main_a_jouney_of_code_execution/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "What I Understood",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://gharbaoui.github.io/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://gharbaoui.github.io/" accesskey="h" title="What I Understood (Alt + H)">What I Understood</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://gharbaoui.github.io/categories/" title="Categories">
+                    <span>Categories</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://gharbaoui.github.io/tags/" title="Tags">
+                    <span>Tags</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    <nav class="breadcrumbs" role="navigation" aria-label="Breadcrumb">
+            <a href="/">Home</a>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            <a href="/posts/">Posts</a>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+        <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+</nav>
+    <h1 class="post-title entry-hint-parent">
+      From Power Up to Main: The Journey of Code Execution
+    </h1>
+    <div class="post-meta">
+
+<span title='2024-11-05T12:02:28+01:00'>November 5, 2024</span>&nbsp;·&nbsp;<span>Mohamed El Gharbaoui</span>
+
+</div>
+  </header> 
+<figure class="entry-cover">
+        <a href="https://gharbaoui.github.io/from_boot_to_main/cover1" target="_blank" rel="noopener noreferrer">
+        <img loading="eager" src="https://gharbaoui.github.io/from_boot_to_main/cover1" alt="">
+        </a>
+        
+</figure>
+  <div class="post-content md-content"><h4 id="assumptions">Assumptions<a hidden class="anchor" aria-hidden="true" href="#assumptions">#</a></h4>
+<p>I&rsquo;m assuming you have some basic knowledge of the compilation process and a little about linkers,
+you don&rsquo;t need to be an expert</p>
+<h3 id="why-understanding-matters">Why Understanding Matters<a hidden class="anchor" aria-hidden="true" href="#why-understanding-matters">#</a></h3>
+<p>I&rsquo;m not a big fan of the idea that I can just press the green button and, boom, my code is somehow
+executing and being debugged on my MCU. I always like to understand what happens before I start using
+that IDE. In this article, you&rsquo;ll learn what goes on under the hood, and this knowledge can help you
+become independent from any IDE but also enable you to add custom frimware maybe your OS&hellip;</p>
+<h4 id="case-study-stm43f446re">Case Study: STM43F446RE<a hidden class="anchor" aria-hidden="true" href="#case-study-stm43f446re">#</a></h4>
+<p>I&rsquo;m going to use the STM32F446RE as a demonstration, but the process is very similar, especially
+for other Cortex-M microcontrollers.</p>
+<h4 id="boot-process">BOOT Process<a hidden class="anchor" aria-hidden="true" href="#boot-process">#</a></h4>
+<p>Let&rsquo;s answer the question of how this MCU boots. for example, if you are familiar with x86 architecture,
+you might know that there&rsquo;s special location where the cpu &ldquo;starts&rdquo;, such as the MBR, and that there are
+operating modes like real mode and protected mode. if you&rsquo;re not familiar with this. don&rsquo;t worry, I&rsquo;ll
+explain.
+<img loading="lazy" src="/from_boot_to_main/ds_boot_modes.png"></p>
+<p>Wait, What are &lsquo;BOOT pins&rsquo;? Well, typically, MCU manufactures provide jumpers that allow you to configure
+the boot options. This configuration is usually done using jumpers that look like these.
+<img loading="lazy" src="/from_boot_to_main/330px-Jumper_on_motherboard.jpg">
+let&rsquo;s see if my MCU has them
+<img loading="lazy" src="/from_boot_to_main/boot_pins_pic1.png">
+<strong>That’s still not very clear. Now I have Three questions:</strong></p>
+<ol>
+<li>How many pins should there be?</li>
+<li>Which values correspond to each mode?</li>
+<li>Most importantly, where are these pins located on the MCU so I can configure them? Or, if they’re hardwired, how can I determine which mode is set?</li>
+</ol>
+<p><strong>Answers</strong></p>
+<ol>
+<li>Since there are three modes, there should be at least two pins.</li>
+<li>here&rsquo;s encoding of each mode
+<img loading="lazy" src="/from_boot_to_main/rf_boot_configuration.png"></li>
+</ol>
+<p>I had a question about SYSCLK: Do I need to set something to select which oscillator to use?
+Well, as you can see, we don&rsquo;t need to worry about it.
+<img loading="lazy" src="/from_boot_to_main/sysclk1.png">
+<img loading="lazy" src="/from_boot_to_main/sysclk2.png"></p>
+<ol start="3">
+<li>here&rsquo;s default value of BOOT0
+<img loading="lazy" src="/from_boot_to_main/boot1_p.png">
+<img loading="lazy" src="/from_boot_to_main/boot2_p.png">
+<img loading="lazy" src="/from_boot_to_main/boot3_p.png"></li>
+</ol>
+<p>With this knowledge, we understand that we are booting from flash memory.</p>
+<p><strong>So What?</strong>
+well first my code should be in flash, later we&rsquo;ll look into the memory map for more info</p>
+<h4 id="reset">RESET<a hidden class="anchor" aria-hidden="true" href="#reset">#</a></h4>
+<p><img loading="lazy" src="/from_boot_to_main/pm_on_reset1.png">
+<img loading="lazy" src="/from_boot_to_main/pm_on_reset2.png">
+<img loading="lazy" src="/from_boot_to_main/rf_on_reset1.png">
+<img loading="lazy" src="/from_boot_to_main/cpu_at.gif"></p>
+<p>If you&rsquo;ve noticed, the term &lsquo;reset vector&rsquo; appears frequently, which might suggest a connection to
+something called the vector table. Let&rsquo;s take a closer look at it.
+<img loading="lazy" src="/from_boot_to_main/vector_table.png"></p>
+<h4 id="what-we-know-so-far">What We Know So Far<a hidden class="anchor" aria-hidden="true" href="#what-we-know-so-far">#</a></h4>
+<ul>
+<li>booting from flash</li>
+<li>At reset, the MCU loads the stack pointer (sp) from address 0x00000004 and sets the program counter (pc) to the <em>reset vector</em>, which is located at 0x00000004</li>
+<li>vector table is located at 0x00000000</li>
+</ul>
+<h4 id="memory-map">Memory Map<a hidden class="anchor" aria-hidden="true" href="#memory-map">#</a></h4>
+<p>I usually like to look at the memory map to get a sense of where everything is located.
+it really helps me when debugging at this level
+<img loading="lazy" src="/from_boot_to_main/memory_map.png"></p>
+<p>As you can see, flash memory is located at 0x08000000, so when constructing the ELF file, the vector
+table with the correct values should be placed there.</p>
+<p>This is rough explanation at this point.
+<img loading="lazy" src="/from_boot_to_main/rough_idea_at_reset.png"></p>
+<p>I&rsquo;ll blink the LED, but what matters is not what&rsquo;s inside the &lsquo;main&rsquo; function. I&rsquo;m explaining how we
+reached that point.</p>
+<p>Okay, now let&rsquo;s place the vector table at the start. Usually, when I need this level of control over
+where certain things should go, I create custom sections. This way, I can reference them later in the linker script.</p>
+<p>By the way, I&rsquo;m using the GNU toolchain, and here&rsquo;s how you do it
+<img loading="lazy" src="/from_boot_to_main/custom_sections1.png">
+<img loading="lazy" src="/from_boot_to_main/custom_sections2.png"></p>
+<p>so let&rsquo;s construct vector table, According to
+<img loading="lazy" src="/from_boot_to_main/vector_table_entries.png"></p>
+<p>here&rsquo;s what the <a href="https://github.com/Gharbaoui/from_power_up_to_main/blob/411b36d52b3d068e9289bd2849ce0b060111af62/startup.c">source</a></p>
+<p>focus only on these for now</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">uint32_t</span> vector_table[] <span style="color:#a6e22e">__attribute__</span>((<span style="color:#a6e22e">section</span> (<span style="color:#e6db74">&#34;.cs_vectors&#34;</span>))) <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex;"><span>  (<span style="color:#66d9ef">uint32_t</span>)<span style="color:#f92672">&amp;</span>_start_of_sram,
+</span></span><span style="display:flex;"><span>  (<span style="color:#66d9ef">uint32_t</span>)reset_vector,
+</span></span><span style="display:flex;"><span>  ...
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>You might have questions about the other &lsquo;attribute&rsquo;—let me explain. Since I’m not focusing on other
+interrupts for now, I won’t implement them. Some of them are user-defined, so instead of implementing
+all of them, we’ll use</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#a6e22e">__attribute__</span>((weak, <span style="color:#a6e22e">alias</span>(<span style="color:#e6db74">&#34;blocking_handler&#34;</span>)))
+</span></span></code></pre></div><p>to say that if this symbol is not defined, it will default to &ldquo;blocking_handler&rdquo;, here&rsquo;s small demonstration:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">// test.c file
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">default_add</span>(<span style="color:#66d9ef">int</span> a, <span style="color:#66d9ef">int</span> b) {<span style="color:#66d9ef">return</span> a <span style="color:#f92672">+</span> b;}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">add</span>(<span style="color:#66d9ef">int</span>, <span style="color:#66d9ef">int</span>) <span style="color:#a6e22e">__attribute__</span>((weak, <span style="color:#a6e22e">alias</span>(<span style="color:#e6db74">&#34;default_add&#34;</span>)));
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>()
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#a6e22e">add</span>(<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">2</span>);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// add.c file
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">add</span>(<span style="color:#66d9ef">int</span> a, <span style="color:#66d9ef">int</span> b) {
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">return</span> a <span style="color:#f92672">+</span> b <span style="color:#f92672">+</span> <span style="color:#ae81ff">34</span>;
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p><img loading="lazy" src="/from_boot_to_main/weak_alias_demo1.png">
+<img loading="lazy" src="/from_boot_to_main/weak_alias_demo2.png"></p>
+<p>and if you have question about &ldquo;_start_of_sram&rdquo; that will come from linker script and if you have
+been following this far, you would know whatever the value of this &ldquo;_start_of_sram&rdquo;, will be stored
+in stack pointer so it should be at the end of sram since the stack is going &ldquo;down&rdquo;</p>
+<p>let&rsquo;s write a simple linker script <a href="https://github.com/Gharbaoui/from_power_up_to_main/blob/42d723d49a15075c63fb2afe9f75e6768ab87f8f/linker_script.ld">look at</a>
+<img loading="lazy" src="/from_boot_to_main/linker_sc_1.png">
+<img loading="lazy" src="/from_boot_to_main/linker_sc_2.png"></p>
+<pre tabindex="0"><code class="language-ld" data-lang="ld">PROVIDE(_start_of_sram = ORIGIN(sram) + LENGTH(sram));
+</code></pre><p>This is the point where &lsquo;_start_of_sram&rsquo; is set. Now, keep a close eye on this.</p>
+<pre tabindex="0"><code class="language-ld" data-lang="ld">&gt; sram AT &gt; flash
+</code></pre><p>What we’re saying here is that the virtual address will be in SRAM, while the logical address will be in flash.
+<strong>But Why?</strong> first of all, the .data section contains initialized global variables.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">uint32_t</span> AAA <span style="color:#f92672">=</span> <span style="color:#ae81ff">90</span>; <span style="color:#75715e">// it will end up in the .data section
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint32_t</span> b; <span style="color:#75715e">// in .bss section
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>()
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    ...
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// something with variable AAA
+</span></span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>So, &lsquo;AAA = 90&rsquo; needs to be stored somewhere persistent, which is why we put it in flash memory since flash
+is non-volatile. At startup <em>(inside reset_vector)</em>, we&rsquo;ll copy it to SRAM. But why copy it to SRAM? we
+could update the value directly in flash, since we can write to flash during frimware updates. However,
+writing to flash is expensive in terms of time and resources. Additionally, during the lifetime of your program,
+the value will likely change. if we leave it in flash, those changes would be retained across power
+cycles, which is not desireable. By copy it to SRAM, we ensure that the value can be modified without affecting
+the flash storage, and it will reset to it&rsquo;s default state on the next power-up.
+What &lsquo;SRAM AT &gt; Flash&rsquo; means is that when writing the ELF file to the MCU, the .data section will be
+placed in flash. However, when referenced in the source code, it will appear as if it is in SRAM.
+Remember, in the reset vector, I&rsquo;ll copy the .data section from flash to SRAM before handing control
+over to the main function. This way, everything works as expected for the user.</p>
+<p><img loading="lazy" src="/from_boot_to_main/vma_lma_1.png">
+<img loading="lazy" src="/from_boot_to_main/vma_lma_1_1.png"></p>
+<p>as you can see that assembly of result is referencing SRAM area, and here&rsquo;s if we did just <code>&gt;flash</code>
+<img loading="lazy" src="/from_boot_to_main/vma_lma_2_2.png"></p>
+<p>As you can see, my code would be working directly with flash, which we don&rsquo;t want.
+Now, we need to copy the .data section from flash to SRAM and then transfer control to the main function.
+To Copy something, we need three things: where to store it, where to read it from, and how much to copy.
+Okay let&rsquo;s go back to the linker script</p>
+<pre tabindex="0"><code class="language-ld" data-lang="ld">...
+_start_of_text = .;
+...
+_end_of_text = .;
+...
+_start_of_data = .;
+...
+_end_of_data = .;
+...
+...
+</code></pre><p>these are symbols that the linker will add them and we access them from our source files
+<img loading="lazy" src="/from_boot_to_main/linker_symbols_provided.png">
+<img loading="lazy" src="/from_boot_to_main/startup_copy_sram.png"></p>
+<p>Here’s the source code for the copy operation.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">extern</span> <span style="color:#66d9ef">uint32_t</span> _start_of_text;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">extern</span> <span style="color:#66d9ef">uint32_t</span> _end_of_text;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">extern</span> <span style="color:#66d9ef">uint32_t</span> _start_of_data;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">extern</span> <span style="color:#66d9ef">uint32_t</span> _end_of_data;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">extern</span> <span style="color:#66d9ef">uint32_t</span> _start_of_bss;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">extern</span> <span style="color:#66d9ef">uint32_t</span> _end_of_bss;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">reset_vector</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">const</span> <span style="color:#66d9ef">uint32_t</span> data_section_size <span style="color:#f92672">=</span> <span style="color:#f92672">&amp;</span>_end_of_data <span style="color:#f92672">-</span> <span style="color:#f92672">&amp;</span>_start_of_data;
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">uint32_t</span><span style="color:#f92672">*</span> data_section_dst_on_sram_ptr <span style="color:#f92672">=</span> (<span style="color:#66d9ef">uint32_t</span><span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>_start_of_data;
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">const</span> <span style="color:#66d9ef">uint32_t</span><span style="color:#f92672">*</span> where_to_start_copy_from_ptr <span style="color:#f92672">=</span> (<span style="color:#66d9ef">uint32_t</span><span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>_end_of_text;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">for</span> (<span style="color:#66d9ef">uint32_t</span> i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;</span> data_section_size; <span style="color:#f92672">++</span>i) {
+</span></span><span style="display:flex;"><span>    data_section_dst_on_sram_ptr[i] <span style="color:#f92672">=</span> where_to_start_copy_from_ptr[i];
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>I’m going to do the same for the .bss section.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#66d9ef">uint32_t</span> bss_size <span style="color:#f92672">=</span> <span style="color:#f92672">&amp;</span>_end_of_bss <span style="color:#f92672">-</span> <span style="color:#f92672">&amp;</span>_start_of_bss;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint32_t</span><span style="color:#f92672">*</span> bss_dst <span style="color:#f92672">=</span> (<span style="color:#66d9ef">uint32_t</span><span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>_start_of_bss;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> (<span style="color:#66d9ef">uint32_t</span> i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;</span> bss_size; <span style="color:#f92672">++</span>i)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    bss_dst[i] <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>Now we&rsquo;re ready to call &ldquo;main&rdquo;. By the way, I’ve decided to name it &ldquo;system_start&rdquo; instead.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">extern</span> <span style="color:#66d9ef">void</span>	<span style="color:#a6e22e">system_start</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">reset_vector</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">const</span> <span style="color:#66d9ef">uint32_t</span> data_section_size <span style="color:#f92672">=</span> <span style="color:#f92672">&amp;</span>_end_of_data <span style="color:#f92672">-</span> <span style="color:#f92672">&amp;</span>_start_of_data;
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">uint32_t</span><span style="color:#f92672">*</span> data_section_dst_on_sram_ptr <span style="color:#f92672">=</span> (<span style="color:#66d9ef">uint32_t</span><span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>_start_of_data;
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">const</span> <span style="color:#66d9ef">uint32_t</span><span style="color:#f92672">*</span> where_to_start_copy_from_ptr <span style="color:#f92672">=</span> (<span style="color:#66d9ef">uint32_t</span><span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>_end_of_text;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">for</span> (<span style="color:#66d9ef">uint32_t</span> i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;</span> data_section_size; <span style="color:#f92672">++</span>i) {
+</span></span><span style="display:flex;"><span>    data_section_dst_on_sram_ptr[i] <span style="color:#f92672">=</span> where_to_start_copy_from_ptr[i];
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">const</span> <span style="color:#66d9ef">uint32_t</span> bss_size <span style="color:#f92672">=</span> <span style="color:#f92672">&amp;</span>_end_of_bss <span style="color:#f92672">-</span> <span style="color:#f92672">&amp;</span>_start_of_bss;
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">uint32_t</span><span style="color:#f92672">*</span> bss_dst <span style="color:#f92672">=</span> (<span style="color:#66d9ef">uint32_t</span><span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>_start_of_bss;
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">for</span> (<span style="color:#66d9ef">uint32_t</span> i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;</span> bss_size; <span style="color:#f92672">++</span>i)
+</span></span><span style="display:flex;"><span>  {
+</span></span><span style="display:flex;"><span>    bss_dst[i] <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">system_start</span>();
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>Let’s verify it using gdb. By the way, I’m using Segger J-Link, but you could also use an ST-Link on
+board or even GDB with OpenOCD. This is just my preference.</p>
+<p><img loading="lazy" src="/from_boot_to_main/db_1.png">
+<img loading="lazy" src="/from_boot_to_main/db_2.png">
+<img loading="lazy" src="/from_boot_to_main/db_3.png"></p>
+<p>As you can see, it&rsquo;s working. Now, I can put whatever I want there. let&rsquo;s blink the builtin LED.
+Here&rsquo;s the source code for it.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;stdint.h&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define GPIOA_ADDR 0x40020000
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define RCC_ADDR 0x40023800
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#define RCC_AHB1 *(volatile uint32_t *)(RCC_ADDR + 0x30)
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define GPIOA_ODR *(volatile uint32_t *)(GPIOA_ADDR + 0x14)
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define GPIOA_MODER *(volatile uint32_t *)(GPIOA_ADDR + 0x00)
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define GPIOA_OTYPER *(volatile uint32_t *)(GPIOA_ADDR + 0x04)
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define GPIOA_OSPEEDER *(volatile uint32_t *)(GPIOA_ADDR + 0x08)
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define PIN5_ON (1 &lt;&lt; 5)
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define PIN5_OFF ~PIN5_ON
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span>	<span style="color:#a6e22e">system_start</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	RCC_AHB1 <span style="color:#f92672">|=</span> <span style="color:#ae81ff">0x01</span>; <span style="color:#75715e">// enable clock for ahb
+</span></span></span><span style="display:flex;"><span>	GPIOA_MODER <span style="color:#f92672">|=</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">&lt;&lt;</span> <span style="color:#ae81ff">10</span>); <span style="color:#75715e">// input or output // bad line
+</span></span></span><span style="display:flex;"><span>	GPIOA_OSPEEDER <span style="color:#f92672">|=</span> <span style="color:#ae81ff">0x00</span>; <span style="color:#75715e">// speed low
+</span></span></span><span style="display:flex;"><span>	GPIOA_OTYPER <span style="color:#f92672">|=</span> (<span style="color:#ae81ff">0</span> <span style="color:#f92672">&lt;&lt;</span> <span style="color:#ae81ff">5</span>); <span style="color:#75715e">// probably will change push-pull drain
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		GPIOA_ODR <span style="color:#f92672">|=</span> PIN5_ON;
+</span></span><span style="display:flex;"><span>		<span style="color:#66d9ef">for</span> (<span style="color:#66d9ef">int</span> i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">500000</span>; <span style="color:#f92672">++</span>i);
+</span></span><span style="display:flex;"><span>		GPIOA_ODR <span style="color:#f92672">&amp;=</span> (PIN5_OFF);
+</span></span><span style="display:flex;"><span>		<span style="color:#66d9ef">for</span> (<span style="color:#66d9ef">int</span> i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">500000</span>; <span style="color:#f92672">++</span>i);
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>I’m not going to explain this source code right now because this article isn’t about that.
+<img loading="lazy" src="/from_boot_to_main/demo.gif"></p>
+<p><a href="https://github.com/Gharbaoui/from_power_up_to_main.git">source code</a></p>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+    </ul>
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://gharbaoui.github.io/">What I Understood</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        
+        let menuScrollTimeout;
+        menu.addEventListener("scroll", function () {
+            clearTimeout(menuScrollTimeout);
+            menuScrollTimeout = setTimeout(function () {
+                localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+            }, 150);
+        }, { passive: true });
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            const target = document.querySelector(`[id='${decodeURIComponent(id)}']`);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                target.scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                target.scrollIntoView();
+            }
+            
+            
+            if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) {
+                target.setAttribute("tabindex", "-1");
+            }
+            target.focus({ preventScroll: true });
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    var scrollTicking = false;
+    
+    window.addEventListener("scroll", function () {
+        if (scrollTicking) {
+            return;
+        }
+        scrollTicking = true;
+        requestAnimationFrame(function () {
+            const scrollThreshold = window.innerHeight;
+            const shown = document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold;
+            toplink.classList.toggle("hidden", !shown);
+            scrollTicking = false;
+        });
+    }, { passive: true });
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>
